@@ -1,0 +1,3931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#07110b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232e7d46'/%3E%3Cpath d='M32 8 52 20 52 44 32 56 12 44 12 20Z' fill='none' stroke='%23b8ff5a' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23b8ff5a'/%3E%3C/svg%3E">
+<meta name="description" content="T-Phone TP-2026: Donatello's offline TMNT shell phone with live video and voice chat, voiced characters, Turtle Tracker, T-Cam, Pizza-Rama, Shellraiser remote, mutagen scan and Mouser Mash.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="T-Phone">
+<title>T-Phone TP-2026</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/* T-PHONE TP-2026 — shell casing + TP-OS */
+*, *::before, *::after { box-sizing: border-box; }
+:root{
+  --shell-1:#2e7d46;
+  --shell-2:#3f9e58;
+  --shell-3:#1c4f2c;
+  --screen:#07110b;
+  --panel:#101a14;
+  --panel2:#16231b;
+  --line:rgba(126,255,178,.15);
+  --ink:#e9fff1;
+  --muted:#7fa08c;
+  --green:#4be37d;
+  --lime:#b8ff5a;
+  --amber:#ffb648;
+  --orange:#ff8a3c;
+  --red:#ff5a5a;
+  --purple:#b98bff;
+  --blue:#63b3ff;
+  --pink:#ff5f9e;
+  --mono:"SF Mono","Roboto Mono",ui-monospace,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+html, body{ height:100%; }
+body{
+  margin:0; font-family:var(--sans); color:var(--ink);
+  background:
+    radial-gradient(120% 80% at 50% -10%, #18432c 0%, #0a1712 45%, #040907 100%),
+    #040907;
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden; -webkit-tap-highlight-color:transparent; overscroll-behavior:none;
+  user-select:none;
+}
+button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+input{ font:inherit; color:inherit; user-select:text; }
+.hidden{ display:none !important; }
+
+/* ---------- rig + shell ---------- */
+.rig{ width:100%; max-width:440px; height:100dvh; max-height:100dvh; padding:10px; display:flex; position:relative; z-index:1; }
+.device{
+  position:relative; flex:1; min-height:0; min-width:0;
+  border-radius:46px; padding:8px 8px 6px;
+  display:flex; flex-direction:column;
+  background:
+    radial-gradient(90% 50% at 50% 0%, rgba(255,255,255,.18), transparent 60%),
+    linear-gradient(160deg, var(--shell-2), var(--shell-1) 46%, var(--shell-3));
+  box-shadow: 0 26px 60px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.25), inset 0 -3px 8px rgba(0,0,0,.45), 0 0 0 1px #12301d;
+}
+.device::before{
+  content:""; position:absolute; inset:0; border-radius:46px; pointer-events:none;
+  background-image:
+    repeating-linear-gradient(58deg, rgba(0,0,0,.2) 0 2px, transparent 2px 30px),
+    repeating-linear-gradient(-58deg, rgba(0,0,0,.15) 0 2px, transparent 2px 30px);
+  opacity:.8;
+}
+.bezel-top{ height:20px; display:flex; align-items:center; justify-content:center; gap:10px; position:relative; z-index:2; flex:none; }
+.spk{ width:58px; height:5px; border-radius:3px; background:#0d2415; box-shadow:inset 0 1px 2px rgba(0,0,0,.8); }
+.camdot{ width:7px; height:7px; border-radius:50%; background:#0b1a12; box-shadow:inset 0 0 0 1.5px #2a5c3c, 0 0 4px rgba(120,255,180,.35); }
+.screen{
+  position:relative; flex:1; min-height:0; border-radius:34px; overflow:hidden;
+  background:linear-gradient(180deg, #0b1711 0%, #07110b 40%, #060d09 100%);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.9), inset 0 0 24px rgba(0,0,0,.75);
+  display:flex; flex-direction:column;
+  z-index:2;
+}
+.screen::after{ /* subtle glass sheen */
+  content:""; position:absolute; inset:0; pointer-events:none; z-index:60;
+  background:linear-gradient(115deg, rgba(255,255,255,.05) 0%, transparent 22%, transparent 100%);
+}
+
+/* ---------- status bar ---------- */
+.statusbar{
+  flex:none; height:30px; display:flex; align-items:center; justify-content:space-between;
+  padding:0 16px; font-family:var(--mono); font-size:11px; color:var(--ink);
+  background:rgba(5,12,8,.85); border-bottom:1px solid rgba(126,255,178,.08);
+  position:relative; z-index:10;
+}
+.st-time{ font-weight:700; letter-spacing:.4px; min-width:52px; }
+.st-brand{ font-size:9px; letter-spacing:2.4px; color:var(--lime); font-weight:700; }
+.st-right{ display:flex; align-items:center; gap:6px; min-width:96px; justify-content:flex-end; }
+.sig{ display:flex; align-items:flex-end; gap:1.5px; height:10px; }
+.sig i{ width:2.5px; background:var(--green); border-radius:1px; }
+.sig i:nth-child(1){ height:3px; } .sig i:nth-child(2){ height:5px; } .sig i:nth-child(3){ height:7px; } .sig i:nth-child(4){ height:9px; }
+.st-net{ font-size:9px; color:var(--muted); }
+.batt{ display:flex; align-items:center; gap:4px; font-size:10px; }
+.batt-shell{ width:20px; height:10px; border:1px solid var(--muted); border-radius:2.5px; padding:1px; display:inline-block; position:relative; }
+.batt-shell::after{ content:""; position:absolute; right:-3px; top:2.5px; width:2px; height:4px; background:var(--muted); border-radius:0 1px 1px 0; }
+.batt-shell i{ display:block; height:100%; background:var(--green); border-radius:1px; }
+
+/* ---------- stage + views ---------- */
+.stage{ position:relative; flex:1; min-height:0; overflow:hidden; }
+.view{
+  position:absolute; inset:0; display:none; flex-direction:column; min-height:0;
+  background:linear-gradient(180deg, #0b1711 0%, #07110b 100%);
+}
+.view.active{ display:flex; animation:viewin .18s ease-out; }
+@keyframes viewin{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:none;} }
+.view-scroll{ flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; padding:12px 12px 16px; -webkit-overflow-scrolling:touch; scrollbar-width:thin; scrollbar-color:rgba(126,255,178,.25) transparent; }
+.view-scroll::-webkit-scrollbar{ width:4px; }
+.view-scroll::-webkit-scrollbar-thumb{ background:rgba(126,255,178,.25); border-radius:2px; }
+
+.apphead{ flex:none; display:flex; align-items:center; gap:8px; padding:9px 12px 8px; border-bottom:1px solid var(--line); background:rgba(9,19,13,.9); }
+.apphead h2{ margin:0; font-size:15px; font-weight:700; letter-spacing:.2px; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.apphead .head-sub{ font-family:var(--mono); font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; white-space:nowrap; }
+.backbtn{ width:30px; height:30px; border-radius:9px; background:rgba(126,255,178,.08); color:var(--lime); font-size:12px; display:flex; align-items:center; justify-content:center; flex:none; }
+.backbtn:active{ background:rgba(126,255,178,.2); }
+
+.btn{
+  font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.4px;
+  padding:10px 14px; border-radius:12px; background:linear-gradient(180deg, #35c96b, #1f9a4d); color:#04130a;
+  box-shadow:0 2px 0 #0e5a2b, 0 6px 16px rgba(53,201,107,.22); transition:transform .08s, filter .12s;
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+}
+.btn:active{ transform:translateY(2px); box-shadow:0 0 0 #0e5a2b; }
+.btn:disabled{ filter:grayscale(.8) brightness(.65); pointer-events:none; }
+.btn.sm{ padding:8px 11px; font-size:10px; border-radius:10px; }
+.btn.ghost{ background:rgba(126,255,178,.08); color:var(--lime); box-shadow:inset 0 0 0 1px rgba(126,255,178,.25); }
+.btn.callbtn{ flex:1; }
+.btn.videobtn{ flex:1; background:linear-gradient(180deg,#7d6bff,#5a45d8); color:#fff; box-shadow:0 2px 0 #2f2280, 0 6px 16px rgba(110,90,255,.25); }
+
+.readout{
+  font-family:var(--mono); font-size:9.5px; line-height:1.55; color:var(--lime);
+  background:rgba(5,14,9,.85); border:1px solid var(--line); border-radius:12px;
+  padding:9px 11px; margin-top:10px; letter-spacing:.3px;
+}
+.pill{ font-family:var(--mono); font-size:8.5px; letter-spacing:.8px; padding:3px 7px; border-radius:999px; background:rgba(75,227,125,.18); color:var(--lime); border:1px solid rgba(75,227,125,.35); }
+.pill.dim{ background:rgba(255,255,255,.05); color:var(--muted); border-color:rgba(255,255,255,.12); }
+
+/* ---------- home ---------- */
+.home-scroll{ display:flex; flex-direction:column; gap:12px; padding-top:12px; }
+.widget{
+  position:relative; border-radius:20px; padding:13px 15px 12px; overflow:hidden;
+  background:linear-gradient(145deg, rgba(46,125,70,.55), rgba(16,40,26,.9) 55%, rgba(10,22,15,.95));
+  border:1px solid rgba(184,255,90,.22); box-shadow:0 10px 26px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.1);
+}
+.widget::before{ content:""; position:absolute; right:-26px; top:-30px; width:130px; height:130px; border-radius:50%; border:14px solid rgba(184,255,90,.08); }
+.widget::after{ content:""; position:absolute; right:8px; top:-4px; width:72px; height:72px; border-radius:50%; border:9px solid rgba(184,255,90,.07); }
+.w-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; position:relative; z-index:1; }
+.w-kicker{ font-family:var(--mono); font-size:8.5px; letter-spacing:.8px; color:var(--lime); text-transform:uppercase; }
+.w-pill{ font-family:var(--mono); font-size:8.5px; padding:3px 8px; border-radius:999px; background:rgba(255,182,72,.16); color:var(--amber); border:1px solid rgba(255,182,72,.35); letter-spacing:.5px; }
+.w-clock{ font-family:var(--mono); font-size:42px; font-weight:700; letter-spacing:-1px; line-height:1.05; margin-top:6px; color:#f2fff6; text-shadow:0 0 22px rgba(126,255,178,.3); position:relative; z-index:1; }
+.w-date{ font-family:var(--mono); font-size:10px; color:#a9cdb8; letter-spacing:.6px; position:relative; z-index:1; }
+.w-stats{ display:flex; gap:6px; margin-top:10px; position:relative; z-index:1; }
+.w-stat{ flex:1; background:rgba(4,12,8,.5); border:1px solid rgba(126,255,178,.12); border-radius:10px; padding:6px 4px; text-align:center; }
+.w-stat b{ display:block; font-family:var(--mono); font-size:15px; color:var(--lime); }
+.w-stat span{ font-family:var(--mono); font-size:7.5px; color:var(--muted); letter-spacing:.6px; text-transform:uppercase; }
+
+.grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:12px 6px; padding:4px 2px 2px; }
+.app{ display:flex; flex-direction:column; align-items:center; gap:5px; font-size:9.5px; color:#cfe9d8; position:relative; padding:2px 0; border-radius:12px; }
+.app:active{ transform:scale(.94); }
+.app-ico{
+  width:52px; height:52px; border-radius:15px; display:flex; align-items:center; justify-content:center; font-size:24px;
+  background:linear-gradient(160deg, color-mix(in srgb, var(--tile) 85%, #fff 12%), var(--tile));
+  box-shadow:0 5px 12px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.28), inset 0 -3px 6px rgba(0,0,0,.25);
+  position:relative;
+}
+.app span:last-child{ font-family:var(--mono); font-size:8.5px; letter-spacing:.2px; text-align:center; line-height:1.15; }
+.badge{
+  position:absolute; top:-2px; right:calc(50% - 34px); min-width:17px; height:17px; padding:0 4px; border-radius:999px;
+  background:#ff4d4d; color:#fff; font-family:var(--mono); font-size:9px; font-style:normal; font-weight:700;
+  display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 2px #0a1711;
+}
+.badge.zero{ display:none; }
+.dock{
+  margin-top:auto; display:grid; grid-template-columns:repeat(4,1fr); gap:6px; padding:10px 6px 8px;
+  background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.07); border-radius:22px; backdrop-filter:blur(6px);
+}
+.home-hint{ text-align:center; font-family:var(--mono); font-size:7.5px; letter-spacing:1.2px; color:rgba(127,160,140,.7); padding-top:2px; }
+.homebar{ flex:none; height:22px; display:flex; align-items:center; justify-content:center; background:rgba(4,10,7,.9); }
+.homebar button{ width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
+.homebar i{ width:104px; height:4px; border-radius:2px; background:rgba(200,255,220,.35); display:block; }
+
+/* ---------- phone ---------- */
+.seg{ flex:none; display:flex; gap:4px; margin:9px 12px 0; padding:3px; border-radius:11px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.06); }
+.segbtn{ flex:1; font-family:var(--mono); font-size:9.5px; padding:7px 4px; border-radius:8px; color:var(--muted); letter-spacing:.5px; }
+.segbtn.active{ background:rgba(75,227,125,.18); color:var(--lime); box-shadow:inset 0 0 0 1px rgba(75,227,125,.3); }
+.ptab{ display:none; }
+.ptab.active{ display:block; }
+.dial-display{ display:flex; align-items:center; justify-content:center; gap:10px; margin:10px 0 4px; }
+.dial-display span{ font-family:var(--mono); font-size:26px; letter-spacing:3px; color:#f2fff6; min-height:34px; }
+.dial-display button{ width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,.06); color:var(--muted); font-size:15px; }
+.dial-sub{ text-align:center; font-family:var(--mono); font-size:8px; color:var(--muted); letter-spacing:.4px; min-height:12px; margin-bottom:8px; }
+.keypad{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; max-width:270px; margin:0 auto; }
+.key{
+  height:54px; border-radius:16px; background:linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.07); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  box-shadow:0 3px 0 rgba(0,0,0,.35); transition:transform .06s, background .1s;
+}
+.key:active{ transform:translateY(2px); background:rgba(75,227,125,.2); box-shadow:none; }
+.key b{ font-family:var(--mono); font-size:20px; font-weight:600; line-height:1; color:#f2fff6; }
+.key span{ font-family:var(--mono); font-size:7px; letter-spacing:1.6px; color:var(--muted); }
+.dial-actions{ display:flex; gap:8px; max-width:270px; margin:12px auto 4px; }
+.list{ display:flex; flex-direction:column; gap:7px; }
+.rowitem{
+  display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:14px;
+  background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.06); text-align:left; width:100%;
+}
+.rowitem:active{ background:rgba(75,227,125,.12); }
+.avatar{ width:38px; height:38px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-weight:700; font-size:14px; color:#06130b; position:relative; }
+.avatar::after{ content:""; position:absolute; right:-1px; bottom:-1px; width:9px; height:9px; border-radius:50%; background:var(--dot,#4be37d); border:2px solid #0c1711; }
+.rowmain{ flex:1; min-width:0; }
+.rowmain b{ display:block; font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rowmain small{ display:block; font-family:var(--mono); font-size:8.5px; color:var(--muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rowside{ font-family:var(--mono); font-size:8.5px; color:var(--muted); text-align:right; flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
+.unreaddot{ min-width:17px; height:17px; border-radius:999px; background:#3aa0ff; color:#04130a; font-weight:700; font-size:9px; display:flex; align-items:center; justify-content:center; padding:0 4px; }
+.callmini{ width:32px; height:32px; border-radius:10px; background:rgba(75,227,125,.16); color:var(--lime); font-size:14px; display:flex; align-items:center; justify-content:center; flex:none; }
+.callmini.vid{ background:rgba(125,107,255,.2); color:#b7acff; }
+
+/* ---------- messages ---------- */
+.chatwrap{ flex:1; min-height:0; display:flex; flex-direction:column; }
+.chatlog{ flex:1; min-height:0; overflow-y:auto; padding:12px 12px 6px; display:flex; flex-direction:column; gap:8px; }
+.bubble{ max-width:78%; padding:8px 11px; border-radius:16px; font-size:13px; line-height:1.4; word-wrap:break-word; position:relative; }
+.bubble.me{ align-self:flex-end; background:linear-gradient(180deg,#2fbf68,#1f9a4d); color:#03130a; border-bottom-right-radius:5px; }
+.bubble.them{ align-self:flex-start; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.08); border-bottom-left-radius:5px; }
+.bubble .bt{ display:block; font-family:var(--mono); font-size:7.5px; opacity:.6; margin-top:3px; letter-spacing:.4px; }
+.bubble.playing{ box-shadow:0 0 0 1px rgba(184,255,90,.45), 0 0 14px rgba(184,255,90,.18); }
+.bubble.typing span{ display:inline-block; width:5px; height:5px; border-radius:50%; background:var(--muted); margin:0 1.5px; animation:tp 1s infinite; }
+.bubble.typing span:nth-child(2){ animation-delay:.15s; } .bubble.typing span:nth-child(3){ animation-delay:.3s; }
+@keyframes tp{ 0%,60%,100%{ transform:translateY(0); opacity:.4;} 30%{ transform:translateY(-4px); opacity:1;} }
+.chatbar{ flex:none; display:flex; gap:7px; padding:9px 10px 10px; border-top:1px solid var(--line); background:rgba(8,17,12,.95); }
+.chatbar input{ flex:1; min-width:0; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:10px 12px; font-size:13px; outline:none; }
+.chatbar input:focus{ border-color:rgba(75,227,125,.45); }
+
+/* ---------- tracker ---------- */
+.mapwrap{ border-radius:16px; overflow:hidden; border:1px solid var(--line); background:#06120d; box-shadow:0 8px 22px rgba(0,0,0,.35); }
+.mapwrap canvas{ display:block; width:100%; height:auto; }
+.chips{ display:flex; gap:6px; overflow-x:auto; padding:9px 0 2px; scrollbar-width:none; }
+.chips::-webkit-scrollbar{ display:none; }
+.chip{ flex:none; font-family:var(--mono); font-size:9px; letter-spacing:.4px; padding:7px 10px; border-radius:999px; background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.09); color:#cfe9d8; }
+.chip.active{ background:rgba(75,227,125,.18); border-color:rgba(75,227,125,.45); color:var(--lime); }
+.trackrow{ display:flex; gap:8px; margin-top:9px; }
+.trackrow .btn{ flex:1; }
+
+/* ---------- T-Cam ---------- */
+.camscroll{ display:flex; flex-direction:column; }
+.camstage{ position:relative; border-radius:18px; overflow:hidden; background:#050d09; border:1px solid var(--line); aspect-ratio:5/6; width:min(100%, 43.3dvh); align-self:center; }
+.camstage video, .camstage canvas{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.camstage video{ display:none; }
+.camhud-l{ display:flex; align-items:center; gap:5px; }
+.camdot{ width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.35); display:inline-block; }
+.camstage.live .camdot{ background:#ff4d4d; box-shadow:0 0 8px #ff4d4d; animation:recdot 1.1s ease-in-out infinite; }
+@keyframes recdot{ 0%,100%{ opacity:1; } 50%{ opacity:.25; } }
+.camstage.live .camhud{ color:#ffd7d7; }
+.camstage.live #camMode{ color:#ff8a8a; font-weight:700; }
+.camstart{
+  position:absolute; inset:0; z-index:4; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+  background:rgba(4,12,8,.55); backdrop-filter:blur(2px); color:#f2fff6; text-align:center; padding:16px;
+}
+.camstart .cs-ico{ font-size:38px; filter:drop-shadow(0 0 14px rgba(184,255,90,.4)); }
+.camstart b{ font-family:var(--mono); font-size:12px; letter-spacing:.8px; color:var(--lime); }
+.camstart small{ font-family:var(--mono); font-size:8.5px; color:var(--muted); letter-spacing:.5px; }
+.camstart:active{ background:rgba(4,12,8,.7); }
+.camstage.live .camstart{ display:none; }
+
+.camstage.live video{ display:block; }
+.camstage.live #camFallback{ display:none; }
+.camstage video{ transform:scaleX(-1); }
+.camstage.live.mirror video{ transform:scaleX(-1); }
+.camhud{ position:absolute; left:10px; right:10px; top:9px; display:flex; justify-content:space-between; font-family:var(--mono); font-size:8.5px; color:var(--lime); text-shadow:0 1px 2px #000; z-index:3; letter-spacing:.6px; }
+.camflash{ position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:5; }
+.camflash.go{ animation:flash .35s ease-out; }
+@keyframes flash{ 0%{ opacity:.95;} 100%{ opacity:0;} }
+.shellframe{ position:absolute; inset:0; pointer-events:none; z-index:2; display:none; }
+.camstage.filter-shell .shellframe{ display:block; background:radial-gradient(ellipse at center, transparent 52%, rgba(6,20,11,.55) 56%, rgba(6,20,11,.9) 62%); }
+.camstage.filter-shell .shellframe::before{ content:""; position:absolute; inset:0; border:14px solid rgba(46,125,70,.85); border-radius:26px; box-shadow:inset 0 0 0 2px rgba(184,255,90,.35); }
+.camstage.filter-night video, .camstage.filter-night canvas#camFallback{ filter:grayscale(1) brightness(1.5) contrast(1.4) sepia(1) hue-rotate(65deg) saturate(3.2); }
+.camstage.filter-thermal video, .camstage.filter-thermal canvas#camFallback{ filter:contrast(1.6) saturate(4) hue-rotate(190deg) brightness(1.05); }
+.camstage.filter-comic video, .camstage.filter-comic canvas#camFallback{ filter:contrast(1.7) saturate(1.8) brightness(1.05); }
+.camstage.filter-shell video, .camstage.filter-shell canvas#camFallback{ filter:saturate(1.35) contrast(1.1); }
+.camctrl{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; padding:0 4px; }
+.shutter{ width:62px; height:62px; border-radius:50%; background:rgba(255,255,255,.1); border:3px solid rgba(255,255,255,.85); display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 4px rgba(75,227,125,.16); }
+.shutter i{ width:44px; height:44px; border-radius:50%; background:linear-gradient(180deg,#fff,#c9d6cf); display:block; transition:transform .08s; }
+.shutter:active i{ transform:scale(.86); }
+
+/* ---------- pizza ---------- */
+.pizzabanner{ display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:16px; background:linear-gradient(135deg, rgba(192,57,43,.35), rgba(60,20,14,.5)); border:1px solid rgba(255,138,60,.3); margin-bottom:10px; }
+.pb-logo{ font-size:28px; }
+.pizzabanner b{ display:block; font-size:13px; }
+.pizzabanner small{ display:block; font-family:var(--mono); font-size:8.5px; color:#e9c3a8; margin-top:2px; }
+.pizzaitem{ display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:14px; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.06); }
+.pizzaemoji{ font-size:24px; flex:none; }
+.pizzamain{ flex:1; min-width:0; }
+.pizzamain b{ display:block; font-size:12.5px; }
+.pizzamain small{ display:block; font-family:var(--mono); font-size:8px; color:var(--muted); margin-top:2px; }
+.pizzaprice{ font-family:var(--mono); font-size:11px; color:var(--amber); flex:none; }
+.stepper{ display:flex; align-items:center; gap:5px; flex:none; }
+.stepper button{ width:26px; height:26px; border-radius:8px; background:rgba(75,227,125,.16); color:var(--lime); font-weight:700; font-size:14px; }
+.stepper b{ font-family:var(--mono); font-size:11px; min-width:14px; text-align:center; }
+.cartbar{ flex:none; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 12px 10px; border-top:1px solid var(--line); background:rgba(8,17,12,.96); }
+.cart-info b{ display:block; font-family:var(--mono); font-size:14px; color:var(--amber); }
+.cart-info small{ display:block; font-family:var(--mono); font-size:8px; color:var(--muted); }
+.orderbox{ border-radius:16px; padding:12px; background:rgba(255,255,255,.045); border:1px solid var(--line); }
+.orderbox h3{ margin:0 0 6px; font-size:14px; color:var(--lime); font-family:var(--mono); letter-spacing:.5px; }
+.orderbox p{ margin:0 0 8px; font-size:12px; color:#cfe9d8; line-height:1.45; }
+.otrack{ display:flex; flex-direction:column; gap:8px; margin:10px 0 4px; }
+.ostep{ display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:9px; color:var(--muted); }
+.ostep i{ width:16px; height:16px; border-radius:50%; border:1.5px solid rgba(255,255,255,.2); flex:none; display:flex; align-items:center; justify-content:center; font-size:8px; font-style:normal; }
+.ostep.done{ color:var(--lime); }
+.ostep.done i{ background:var(--green); border-color:var(--green); color:#04130a; }
+.ostep.now{ color:var(--amber); }
+.ostep.now i{ border-color:var(--amber); box-shadow:0 0 8px rgba(255,182,72,.5); }
+
+/* ---------- shellraiser ---------- */
+.vanwrap{ border-radius:16px; overflow:hidden; border:1px solid var(--line); background:#06120d; }
+.vanwrap canvas{ display:block; width:100%; height:auto; }
+.srgrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-top:10px; }
+.srbtn{ display:flex; flex-direction:column; align-items:center; gap:3px; padding:9px 4px; border-radius:13px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); font-family:var(--mono); font-size:8px; letter-spacing:.3px; color:#cfe9d8; }
+.srbtn b{ font-size:18px; }
+.srbtn.on{ background:rgba(75,227,125,.2); border-color:rgba(75,227,125,.5); color:var(--lime); box-shadow:0 0 14px rgba(75,227,125,.15); }
+.srbtn:active{ transform:scale(.96); }
+
+/* ---------- mutagen ---------- */
+.mutwrap{ position:relative; border-radius:16px; overflow:hidden; border:1px solid var(--line); background:#050d09; aspect-ratio:10/7; }
+.mutwrap video, .mutwrap canvas{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.mutwrap video{ display:none; }
+.mutwrap.live video{ display:block; }
+.mutwrap.live #mutFallback{ display:none; }
+.mutbeam{ position:absolute; left:0; right:0; top:0; height:3px; background:linear-gradient(90deg, transparent, #b8ff5a, transparent); box-shadow:0 0 14px #b8ff5a; opacity:0; z-index:3; }
+.mutwrap.scanning .mutbeam{ opacity:1; animation:beam 1.1s linear infinite; }
+@keyframes beam{ 0%{ top:0; } 100%{ top:100%; } }
+.mutgrid{ position:absolute; inset:0; background-image:linear-gradient(rgba(184,255,90,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(184,255,90,.07) 1px, transparent 1px); background-size:28px 28px; pointer-events:none; z-index:2; }
+.mutcorner{ position:absolute; left:8px; bottom:7px; font-family:var(--mono); font-size:8px; color:var(--lime); letter-spacing:.8px; z-index:3; text-shadow:0 1px 2px #000; }
+.mutresult{ margin-top:10px; font-size:12px; line-height:1.5; padding:10px 12px; border-radius:14px; background:rgba(255,255,255,.045); border:1px solid var(--line); color:#cfe9d8; }
+.mutresult b{ color:var(--lime); font-family:var(--mono); }
+.mutresult.warn b{ color:var(--amber); }
+.mutresult.danger b{ color:var(--red); }
+
+/* ---------- arcade ---------- */
+.arcscroll{ display:flex; flex-direction:column; }
+.archud{ display:flex; justify-content:space-between; font-family:var(--mono); font-size:10px; color:var(--muted); padding:0 2px 7px; letter-spacing:.5px; }
+.archud b{ color:var(--lime); font-size:13px; }
+.arcwrap{ position:relative; border-radius:16px; overflow:hidden; border:1px solid var(--line); background:#06120d; aspect-ratio:1/1; width:min(100%, 56dvh); margin:0 auto; }
+.arcwrap canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.arcover{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; background:rgba(4,10,7,.82); backdrop-filter:blur(3px); text-align:center; padding:16px; z-index:3; }
+.arcover.hidden{ display:none; }
+.arcover b{ font-family:var(--mono); font-size:20px; letter-spacing:1.5px; color:var(--lime); }
+.arcover span{ font-size:11px; color:#cfe9d8; max-width:220px; line-height:1.45; }
+
+/* ---------- gallery ---------- */
+.galgrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.galthumb{ aspect-ratio:4/5; border-radius:11px; overflow:hidden; border:1px solid rgba(255,255,255,.09); background:#0a1510; padding:0; }
+.galthumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+.empty{ text-align:center; font-family:var(--mono); font-size:9.5px; color:var(--muted); line-height:1.8; padding:34px 10px; letter-spacing:.5px; }
+.galview{ position:absolute; inset:0; z-index:20; background:rgba(3,8,6,.95); display:flex; flex-direction:column; padding:12px; gap:10px; }
+.galview img{ flex:1; min-height:0; width:100%; object-fit:contain; border-radius:14px; background:#000; }
+.galview .galbar{ display:flex; gap:8px; justify-content:center; }
+
+/* ---------- missions ---------- */
+.pointcard{ border-radius:18px; padding:14px; background:linear-gradient(145deg, rgba(122,74,31,.45), rgba(30,20,10,.85)); border:1px solid rgba(255,182,72,.28); margin-bottom:10px; text-align:center; }
+.pointcard b{ font-family:var(--mono); font-size:34px; color:var(--amber); display:block; line-height:1; }
+.pointcard span{ font-family:var(--mono); font-size:8.5px; color:#e6c9a3; letter-spacing:1px; text-transform:uppercase; }
+.pointcard .meter{ margin:10px 0 6px; }
+.pointcard small{ font-family:var(--mono); font-size:8.5px; color:#e6c9a3; }
+.meter{ height:6px; border-radius:3px; background:rgba(0,0,0,.45); overflow:hidden; }
+.meter i{ display:block; height:100%; border-radius:3px; background:linear-gradient(90deg,#2bb85c,#b8ff5a); transition:width .3s; }
+.mission{ display:flex; align-items:center; gap:10px; padding:10px; border-radius:14px; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.06); }
+.mission.done{ border-color:rgba(75,227,125,.35); background:rgba(75,227,125,.08); }
+.mcheck{ width:26px; height:26px; border-radius:50%; border:2px solid rgba(255,255,255,.2); flex:none; display:flex; align-items:center; justify-content:center; font-size:13px; color:transparent; }
+.mission.done .mcheck{ background:var(--green); border-color:var(--green); color:#04130a; }
+.mmain{ flex:1; min-width:0; }
+.mmain b{ display:block; font-size:12.5px; }
+.mmain small{ display:block; font-family:var(--mono); font-size:8px; color:var(--muted); margin-top:2px; }
+.mpts{ font-family:var(--mono); font-size:10px; color:var(--amber); flex:none; }
+
+/* ---------- terminal ---------- */
+.termwrap{ flex:1; min-height:0; display:flex; flex-direction:column; background:#030906; font-family:var(--mono); }
+.termout{ flex:1; min-height:0; overflow-y:auto; padding:10px 12px; font-size:10px; line-height:1.6; color:#9dffc0; white-space:pre-wrap; word-break:break-word; }
+.termout .t-dim{ color:#5c8a70; } .termout .t-err{ color:#ff7b7b; } .termout .t-hi{ color:#b8ff5a; }
+.terminput{ flex:none; display:flex; align-items:center; gap:6px; padding:9px 12px 10px; border-top:1px solid var(--line); background:#050d08; }
+.terminput span{ color:var(--lime); font-size:12px; }
+.terminput input{ flex:1; min-width:0; background:none; border:0; outline:none; font-family:var(--mono); font-size:11px; color:#d6ffe4; letter-spacing:.4px; }
+
+/* ---------- settings ---------- */
+.setrow{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 12px; border-radius:14px; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.06); text-align:left; width:100%; }
+.setrow b{ display:block; font-size:12.5px; font-weight:600; }
+.setrow small{ display:block; font-family:var(--mono); font-size:8px; color:var(--muted); margin-top:2px; }
+.setrow em{ font-style:normal; color:var(--lime); font-size:12px; }
+.setrow.danger em{ color:var(--red); }
+.setrow.danger b{ color:#ffb3b3; }
+.toggle{ width:42px; height:24px; border-radius:12px; background:rgba(255,255,255,.12); position:relative; flex:none; transition:background .15s; }
+.toggle i{ position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#dfeee5; transition:left .15s; display:block; }
+.toggle.on{ background:var(--green); }
+.toggle.on i{ left:21px; background:#fff; }
+.aboutbox{ margin-top:12px; padding:12px; border-radius:14px; background:rgba(255,255,255,.03); border:1px dashed rgba(126,255,178,.2); font-family:var(--mono); font-size:8.5px; color:var(--muted); line-height:1.7; display:flex; flex-direction:column; gap:2px; }
+.aboutbox b{ color:var(--lime); font-size:10px; letter-spacing:1px; }
+
+/* ---------- toast ---------- */
+.toast{
+  position:absolute; left:50%; bottom:38px; transform:translate(-50%, 16px); z-index:80;
+  background:rgba(8,20,13,.96); color:var(--lime); border:1px solid rgba(126,255,178,.35);
+  font-family:var(--mono); font-size:9.5px; letter-spacing:.4px; padding:8px 14px; border-radius:999px;
+  opacity:0; pointer-events:none; transition:opacity .18s, transform .18s; max-width:86%; text-align:center;
+  box-shadow:0 10px 24px rgba(0,0,0,.5);
+}
+.toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+/* ---------- call overlay ---------- */
+.calloverlay{
+  position:absolute; inset:0; z-index:70; display:none; flex-direction:column;
+  background:linear-gradient(180deg,#081711,#040c08);
+}
+.calloverlay.show{ display:flex; animation:viewin .2s ease-out; }
+.callstage{ position:relative; flex:1; min-height:0; overflow:hidden; }
+.callstage canvas#callCanvas{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.callscan{ position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px); opacity:.55; }
+.calltop{ position:absolute; top:10px; left:10px; right:10px; display:flex; justify-content:space-between; z-index:3; }
+.selfcam{
+  position:absolute; right:10px; top:42px; width:84px; height:112px; border-radius:14px; overflow:hidden;
+  background:#0a1a11; border:1.5px solid rgba(184,255,90,.45); box-shadow:0 6px 18px rgba(0,0,0,.5); z-index:4;
+}
+.selfcam video{ width:100%; height:100%; object-fit:cover; display:none; transform:scaleX(-1); }
+.selfcam.live video{ display:block; }
+.selfcam.live .nocam{ display:none; }
+.nocam{ width:100%; height:100%; display:flex; align-items:center; justify-content:center; text-align:center; font-family:var(--mono); font-size:7px; letter-spacing:1px; color:var(--muted); line-height:1.6; }
+.callid{ position:absolute; left:14px; top:44px; z-index:3; display:flex; flex-direction:column; gap:2px; }
+.callname{ font-size:18px; font-weight:700; text-shadow:0 2px 8px rgba(0,0,0,.8); }
+.calltime{ font-family:var(--mono); font-size:10px; color:var(--lime); letter-spacing:1px; }
+.callstatus{ position:absolute; left:14px; right:14px; bottom:64px; font-family:var(--mono); font-size:8.5px; color:var(--lime); letter-spacing:.6px; z-index:3; text-shadow:0 1px 3px #000; }
+.caption{
+  position:absolute; left:12px; right:12px; bottom:12px; z-index:3; min-height:44px;
+  background:rgba(3,10,6,.72); border:1px solid rgba(126,255,178,.2); border-radius:12px; padding:8px 10px;
+  font-size:12.5px; line-height:1.45; color:#e9fff1; backdrop-filter:blur(4px);
+}
+.caption span{ opacity:.55; transition:opacity .12s, color .12s; }
+.caption span.on{ opacity:1; color:var(--lime); text-shadow:0 0 10px rgba(184,255,90,.45); }
+.micmeter{ position:absolute; right:10px; bottom:118px; display:flex; gap:2px; align-items:flex-end; height:22px; z-index:3; }
+.micmeter i{ width:3px; height:4px; border-radius:2px; background:rgba(184,255,90,.3); transition:height .06s; }
+.micmeter.on i{ background:var(--lime); }
+.callctrl{ flex:none; display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:10px 12px 14px; background:rgba(5,13,8,.98); border-top:1px solid var(--line); }
+.cb{ display:flex; flex-direction:column; align-items:center; gap:3px; padding:8px 4px; border-radius:14px; background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.08); font-family:var(--mono); font-size:8px; letter-spacing:.4px; color:#cfe9d8; }
+.cb .ci{ font-size:18px; }
+.cb[aria-pressed="true"]{ background:rgba(75,227,125,.2); border-color:rgba(75,227,125,.5); color:var(--lime); }
+.cb.end{ background:linear-gradient(180deg,#ff6b6b,#d63b3b); color:#fff; border-color:transparent; }
+.cb:active{ transform:scale(.95); }
+
+/* ---------- incoming ---------- */
+.incoming{
+  position:absolute; inset:0; z-index:75; display:none; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+  background:radial-gradient(90% 70% at 50% 20%, #17452b 0%, #07120c 62%, #040a07 100%); text-align:center; padding:20px;
+}
+.incoming.show{ display:flex; animation:viewin .2s ease-out; }
+.inc-rings{ position:absolute; top:50%; left:50%; width:180px; height:180px; margin:-130px 0 0 -90px; pointer-events:none; }
+.inc-rings i{ position:absolute; inset:0; border-radius:50%; border:1.5px solid rgba(184,255,90,.4); animation:pulse 1.8s ease-out infinite; }
+.inc-rings i:nth-child(2){ animation-delay:.6s; } .inc-rings i:nth-child(3){ animation-delay:1.2s; }
+@keyframes pulse{ 0%{ transform:scale(.6); opacity:.9; } 100%{ transform:scale(1.6); opacity:0; } }
+.inc-avatar{ width:86px; height:86px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:34px; font-weight:700; color:#06130b; margin-bottom:8px; position:relative; z-index:1; box-shadow:0 0 0 4px rgba(184,255,90,.2), 0 12px 28px rgba(0,0,0,.5); }
+.inc-kicker{ font-family:var(--mono); font-size:9px; letter-spacing:1.6px; color:var(--lime); text-transform:uppercase; position:relative; z-index:1; }
+.inc-name{ font-size:26px; font-weight:700; position:relative; z-index:1; }
+.inc-sub{ font-family:var(--mono); font-size:9.5px; color:var(--muted); letter-spacing:.5px; position:relative; z-index:1; }
+.inc-actions{ display:flex; gap:24px; margin-top:28px; position:relative; z-index:1; }
+.incbtn{ width:74px; height:74px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-family:var(--mono); font-size:8px; font-weight:700; letter-spacing:.4px; color:#fff; }
+.incbtn span{ font-size:22px; display:block; }
+.incbtn.decline{ background:linear-gradient(180deg,#ff6b6b,#d63b3b); box-shadow:0 8px 22px rgba(214,59,59,.4); }
+.incbtn.answer{ background:linear-gradient(180deg,#43e07d,#1f9a4d); box-shadow:0 8px 22px rgba(67,224,125,.4); animation:glow 1.2s ease-in-out infinite; }
+.incbtn.decline span{ transform:rotate(135deg); }
+@keyframes glow{ 0%,100%{ box-shadow:0 8px 22px rgba(67,224,125,.4), 0 0 0 0 rgba(67,224,125,.45);} 50%{ box-shadow:0 8px 22px rgba(67,224,125,.4), 0 0 0 12px rgba(67,224,125,0);} }
+
+/* ---------- boot ---------- */
+.boot{
+  position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(80% 70% at 50% 40%, #123a25 0%, #07130d 60%, #030806 100%);
+  transition:opacity .45s ease, visibility .45s;
+}
+.boot.gone{ opacity:0; visibility:hidden; pointer-events:none; }
+.boot-inner{ display:flex; flex-direction:column; align-items:center; gap:8px; width:min(280px, 82vw); text-align:center; }
+.boot-logo svg{ filter:drop-shadow(0 0 18px rgba(184,255,90,.35)); animation:bootspin 2.4s ease-in-out infinite; }
+@keyframes bootspin{ 0%,100%{ transform:scale(1) rotate(0deg);} 50%{ transform:scale(1.05) rotate(3deg);} }
+.boot-title{ font-family:var(--mono); font-size:28px; font-weight:700; letter-spacing:8px; color:#f2fff6; margin-top:4px; text-shadow:0 0 24px rgba(126,255,178,.4); }
+.boot-sub{ font-family:var(--mono); font-size:9px; letter-spacing:2px; color:var(--lime); text-transform:uppercase; }
+.boot-bar{ width:180px; height:5px; border-radius:3px; background:rgba(255,255,255,.1); overflow:hidden; margin-top:14px; }
+.boot-bar i{ display:block; height:100%; width:0%; background:linear-gradient(90deg,#2bb85c,#b8ff5a); border-radius:3px; transition:width .25s; }
+.boot-line{ font-family:var(--mono); font-size:8.5px; color:var(--muted); letter-spacing:.8px; min-height:12px; }
+.boot-skip{ font-family:var(--mono); font-size:8px; color:rgba(127,160,140,.55); letter-spacing:1px; margin-top:10px; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 520px){
+  .rig{ padding:0; max-width:none; }
+  .device{ border-radius:0; padding:0; }
+  .device::before{ border-radius:0; }
+  .bezel-top{ display:none; }
+  .screen{ border-radius:0; }
+  .homebar{ height:20px; }
+  .app-ico{ width:50px; height:50px; }
+}
+@media (max-height: 640px){
+  .w-clock{ font-size:34px; }
+  .app-ico{ width:44px; height:44px; font-size:21px; border-radius:13px; }
+  .grid{ gap:8px 4px; }
+  .key{ height:46px; }
+  .widget{ padding:10px 12px; }
+  .w-stats{ margin-top:6px; }
+}
+@media (min-width: 700px) and (min-height: 760px){
+  .rig{ max-width:460px; padding:14px; }
+}
+
+</style>
+</head>
+<body>
+<div class="rig">
+  <div class="device" id="device">
+    <div class="bezel-top" aria-hidden="true"><span class="spk"></span><span class="camdot"></span></div>
+    <div class="screen" id="screen">
+      <header class="statusbar" aria-label="Status bar">
+        <span class="st-time" id="stTime">--:--</span>
+        <span class="st-brand">T&#8209;PHONE</span>
+        <span class="st-right">
+          <span class="sig" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="st-net">4G</span>
+          <span class="batt"><span id="battPct">87</span><span class="batt-shell"><i id="battFill" style="width:87%"></i></span></span>
+        </span>
+      </header>
+
+      <main class="stage" id="stage">
+
+        <!-- ============ HOME ============ -->
+        <section class="view active" id="view-home" aria-label="Home">
+          <div class="view-scroll home-scroll">
+            <div class="widget">
+              <div class="w-top"><span class="w-kicker" id="wKicker">Sewer lair &middot; relay online</span><span class="w-pill" id="wRank">Rookie</span></div>
+              <div class="w-clock" id="heroClock">--:--</div>
+              <div class="w-date" id="heroDate">loading</div>
+              <div class="w-stats">
+                <div class="w-stat"><b id="wPts">0</b><span>shell pts</span></div>
+                <div class="w-stat"><b id="wMissed">0</b><span>missed</span></div>
+                <div class="w-stat"><b id="wUnread">0</b><span>unread</span></div>
+              </div>
+            </div>
+
+            <div class="grid" id="appGrid">
+              <button class="app" data-go="tracker" type="button"><span class="app-ico" style="--tile:#1f6f8b">&#128205;</span><span>Tracker</span></button>
+              <button class="app" data-go="shellraiser" type="button"><span class="app-ico" style="--tile:#2f7a3f">&#128676;</span><span>Shellraiser</span></button>
+              <button class="app" data-go="mutagen" type="button"><span class="app-ico" style="--tile:#7a5c1a">&#9762;&#65039;</span><span>Mutagen</span></button>
+              <button class="app" data-go="arcade" type="button"><span class="app-ico" style="--tile:#7a2f6b">&#127918;</span><span>Mouser Mash</span></button>
+              <button class="app" data-go="gallery" type="button"><span class="app-ico" style="--tile:#3d5a7a">&#128444;&#65039;</span><span>Gallery</span></button>
+              <button class="app" data-go="missions" type="button"><span class="app-ico" style="--tile:#7a4a1f">&#127919;</span><span>Missions</span></button>
+              <button class="app" data-go="terminal" type="button"><span class="app-ico" style="--tile:#2a3340">&#9000;&#65039;</span><span>Terminal</span></button>
+              <button class="app" data-go="settings" type="button"><span class="app-ico" style="--tile:#4a4f55">&#9881;&#65039;</span><span>Settings</span></button>
+            </div>
+
+            <div class="dock" id="dock">
+              <button class="app dock-app" data-go="phone" type="button"><span class="app-ico" style="--tile:#2bb85c">&#128222;</span><span>Phone</span><em class="badge" id="badgePhone">0</em></button>
+              <button class="app dock-app" data-go="messages" type="button"><span class="app-ico" style="--tile:#3aa0ff">&#128172;</span><span>Messages</span><em class="badge" id="badgeMsg">0</em></button>
+              <button class="app dock-app" data-go="cam" type="button"><span class="app-ico" style="--tile:#ff8a3c">&#128247;</span><span>T-Cam</span></button>
+              <button class="app dock-app" data-go="pizza" type="button"><span class="app-ico" style="--tile:#c0392b">&#127829;</span><span>Pizza-Rama</span></button>
+            </div>
+            <div class="home-hint">T-Phone TP-2026 &middot; TP-OS 2.6 &middot; built by Donnie</div>
+          </div>
+        </section>
+
+        <!-- ============ PHONE ============ -->
+        <section class="view" id="view-phone" aria-label="Phone">
+          <div class="apphead">
+            <button class="backbtn" data-go="home" type="button" aria-label="Home">&#9664;</button>
+            <h2>Phone</h2>
+            <span class="head-sub" id="phoneNet">T-Relay 4G</span>
+          </div>
+          <div class="seg" id="phoneTabs">
+            <button class="segbtn active" data-ptab="keypad" type="button">Keypad</button>
+            <button class="segbtn" data-ptab="recents" type="button">Recents</button>
+            <button class="segbtn" data-ptab="contacts" type="button">Contacts</button>
+          </div>
+          <div class="view-scroll">
+            <div class="ptab active" id="ptab-keypad">
+              <div class="dial-display"><span id="dialNum">0101</span><button id="dialDel" type="button" aria-label="Delete digit">&#9003;</button></div>
+              <div class="dial-sub" id="dialHint">Speed dial: 0101 Leo &middot; 0103 Donnie &middot; 0104 Mikey</div>
+              <div class="keypad" id="keypad">
+                <button class="key" data-key="1" type="button"><b>1</b><span>&nbsp;</span></button>
+                <button class="key" data-key="2" type="button"><b>2</b><span>ABC</span></button>
+                <button class="key" data-key="3" type="button"><b>3</b><span>DEF</span></button>
+                <button class="key" data-key="4" type="button"><b>4</b><span>GHI</span></button>
+                <button class="key" data-key="5" type="button"><b>5</b><span>JKL</span></button>
+                <button class="key" data-key="6" type="button"><b>6</b><span>MNO</span></button>
+                <button class="key" data-key="7" type="button"><b>7</b><span>PQRS</span></button>
+                <button class="key" data-key="8" type="button"><b>8</b><span>TUV</span></button>
+                <button class="key" data-key="9" type="button"><b>9</b><span>WXYZ</span></button>
+                <button class="key" data-key="*" type="button"><b>&#42;</b><span>&nbsp;</span></button>
+                <button class="key" data-key="0" type="button"><b>0</b><span>+</span></button>
+                <button class="key" data-key="#" type="button"><b>#</b><span>&nbsp;</span></button>
+              </div>
+              <div class="dial-actions">
+                <button class="btn callbtn" id="btnDialVoice" type="button">&#128222; Voice call</button>
+                <button class="btn videobtn" id="btnDialVideo" type="button">&#128249; Video call</button>
+              </div>
+            </div>
+            <div class="ptab" id="ptab-recents">
+              <div class="list" id="recentsList"></div>
+            </div>
+            <div class="ptab" id="ptab-contacts">
+              <div class="list" id="contactsList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ MESSAGES ============ -->
+        <section class="view" id="view-messages" aria-label="Messages">
+          <div class="apphead" id="msgHeadList">
+            <button class="backbtn" data-go="home" type="button" aria-label="Home">&#9664;</button>
+            <h2>Messages</h2>
+            <span class="head-sub">T-SMS encrypted</span>
+          </div>
+          <div class="apphead hidden" id="msgHeadChat">
+            <button class="backbtn" id="msgBack" type="button" aria-label="Back to threads">&#9664;</button>
+            <h2 id="msgChatName">Chat</h2>
+            <span class="head-sub" id="msgChatSub">online</span>
+          </div>
+          <div class="view-scroll" id="msgThreadsWrap">
+            <div class="list" id="msgThreads"></div>
+          </div>
+          <div class="chatwrap hidden" id="msgChatWrap">
+            <div class="chatlog" id="msgLog" aria-live="polite"></div>
+            <div class="chatbar">
+              <input id="msgInput" type="text" maxlength="180" placeholder="Text the crew..." autocomplete="off">
+              <button class="btn sm" id="msgSend" type="button">Send</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ TRACKER ============ -->
+        <section class="view" id="view-tracker" aria-label="Turtle tracker">
+          <div class="apphead">
+            <button class="backbtn" data-go="home" type="button" aria-label="Home">&#9664;</button>
+            <h2>Turtle Tracker</h2>
+            <span class="head-sub" id="trackerSig">GPS locked</span>
+          </div>
+          <div class="view-scroll">
+            <div class="mapwrap"><canvas id="mapCanvas" width="620" height="560" aria-label="Turtle tracker map"></canvas></div>
+            <div class="chips" id="trackerChips"></div>
+            <div class="trackrow">
+              <button class="btn" id="btnTrace" type="button">&#128205; Trace</button>
+              <button class="btn ghost" id="btnSweep" type="button">&#128225; Sweep block</button>
+            </div>
+            <div class="readout" id="trackerReadout">TAP A TURTLE, THEN TRACE.</div>
+          </div>
+        </section>
+
+        <!-- ============ T-CAM ============ -->
+        <section class="view" id="view-cam" aria-label="T-Cam">
+          <div class="apphead">
+            <button class="backbtn" data-go="home" type="button" aria-label="Home">&#9664;</button>
+            <h2>T-Cam</h2>
+            <span class="head-sub" id="camStatus">standby</span>
+          </div>
+          <div class="view-scroll camscroll">
+            <div class="camstage" id="camStage">
+              <video id="camVideo" playsinline autoplay muted></video>
+              <canvas id="camFallback" width="600" height="720" aria-label="Lair camera feed"></canvas>
+              <div class="camflash" id="camFlash"></div>
+              <div class="camhud" id="camHud"><span class="camhud-l"><i class="camdot" id="camDot"></i><span id="camMode">T-CAM STANDBY</span></span><span id="camStamp">--:--</span></div>
+              <div class="shellframe" id="shellFrame" aria-hidden="true"></div>
+              <button class="camstart" id="camStart" type="button"><span class="cs-ico">&#128247;</span><b>Start live camera</b><small>Tap to allow camera access</small></button>
+            </div>
+            <div class="chips" id="camFilters">
+              <button class="chip active" data-filter="none" type="button">Normal</button>
+              <button class="chip" data-filter="night" type="button">Night</button>
+              <button class="chip" data-filter="thermal" type="button">Thermal</button>
+              <button class="chip" data-filter="comic" type="button">Comic</button>
+              <button class="chip" data-filter="shell" type="button">Shell</button>
+            </div>
+            <div class="camctrl">
+              <button class="btn ghost sm" id="btnCamFlip" type="button">&#128260; Flip</button>
+              <button class="shutter" id="btnShutter" type="button" aria-label="Take photo"><i></i></button>
+              <button class="btn ghost sm" id="btnCamLink" type="button">&#128247; Link cam</button>
+            </div>
+            <div class="readout" id="camNote">CAMERA NOT LINKED &middot; SHOWING LAIR FEED</div>
+          </div>
+        </section>
+
+        <!-- ============ PIZZA ============ -->
+        <section class="view" id="view-pizza" aria-label="Pizza Rama">
+          <div class="apphead">
+            <button class="backbtn" data-go="home" type="button" aria-label="Home">&#9664;</button>
+            <h2>Pizza-Rama</h2>
+            <span class="head-sub">Antonio's &middot; 24 hr</span>
+          </div>
+          <div class="view-scroll">
+            <div id="pizzaMenuWrap">
+              <div class="pizzabanner"><span class="pb-logo">&#127829;</span><div><b>Antonio's Pizza-Rama</b><small>254 W 12th &middot; delivers to the manhole</small></div></div>
+              <div class="list" id="pizzaMenu"></div>
+            </div>
+            <div id="pizzaOrderWrap" class="hidden"></div>
+          </div>
+          <div class="cartbar" id="cartBar">
+            <span class="cart-info"><b id="cartTotal">$0.00</b><small id="cartCount">0 items</small></span>
+            <button class="btn sm" id="btnOrder" type="button" disabled>Place order</button>
+          </div>
+        </section>
+
+        <!-- ============ SHELLRAISER ============ -->
+        <section class="view" id="view-shellraiser" aria-label="Shellraiser remote">
+          <div class="apphead">
+            <button class="backbtn" data-go="home" type="button" aria-label="Home">&#9664;</button>
+            <h2>Shellraiser</h2>
+            <span class="head-sub" id="srLink">remote linked</span>
+          </div>
+          <div class="view-scroll">
+            <div class="vanwrap"><canvas id="vanCanvas" width="640" height="400" aria-label="Shellraiser van"></canvas></div>
+            <div class="srgrid">
+              <button class="srbtn" id="srIgnition" type="button"><b>&#128273;</b><span>Ignition</span></button>
+              <button class="srbtn" id="srLights" type="button"><b>&#128161;</b><span>Lights</span></button>
+              <button class="srbtn" id="srDoors" type="button"><b>&#128682;</b><span>Gull doors</span></button>
+              <button class="srbtn" id="srHorn" type="button"><b>&#128227;</b><span>Horn</span></button>
+              <button class="srbtn" id="srTurbo" type="button"><b>&#128640;</b><span>Turbo</span></button>
+              <button class="srbtn" id="srReturn" type="button"><b>&#127968;</b><span>Return</span></button>
+            </div>
+            <div class="readout" id="srReadout">ENGINE OFF &middot; PARKED IN LAIR GARAGE</div>
+          </div>
+        </section>
+
+        <!-- ============ MUTAGEN ============ -->
+        <section class="view" id="view-mutagen" aria-label="Mutagen scanner">
+          <div class="apphead">
+            <button class="backbtn" data-go="home" type="button" aria-label="Home">&#9664;</button>
+            <h2>Mutagen Scan</h2>
+            <span class="head-sub" id="mutStatus">idle</span>
+          </div>
+          <div class="view-scroll">
+            <div class="mutwrap">
+              <video id="mutVideo" playsinline autoplay muted></video>
+              <canvas id="mutFallback" width="600" height="420" aria-label="Scanner feed"></canvas>
+              <div class="mutbeam" id="mutBeam"></div>
+              <div class="mutgrid" aria-hidden="true"></div>
+              <div class="mutcorner" id="mutCorner">MUTAGEN SENSOR v3</div>
+            </div>
+            <div class="trackrow">
+              <button class="btn" id="btnMutScan" type="button">&#9762;&#65039; Run scan</button>
+              <button class="btn ghost" id="btnMutCam" type="button">&#128247; Link cam</button>
+            </div>
+            <div class="mutresult" id="mutResult">Sensor ready. Point the T-Phone at anything suspicious and run a scan.</div>
+            <div class="list" id="mutHistory"></div>
+          </div>
+        </section>
+
+        <!-- ============ ARCADE ============ -->
+        <section class="view" id="view-arcade" aria-label="Mouser Mash arcade">
+          <div class="apphead">
+            <button class="backbtn" data-go="home" type="button" aria-label="Home">&#9664;</button>
+            <h2>Mouser Mash</h2>
+            <span class="head-sub" id="arcBest">Best 0</span>
+          </div>
+          <div class="view-scroll arcscroll">
+            <div class="archud"><span>Score <b id="arcScore">0</b></span><span>Time <b id="arcTime">30</b></span></div>
+            <div class="arcwrap"><canvas id="arcCanvas" width="600" height="600" aria-label="Mouser Mash game"></canvas>
+              <div class="arcover" id="arcOver"><b>MOUSER MASH</b><span>Bonk the mousers. 30 seconds. Pizza = bonus.</span><button class="btn" id="btnArcStart" type="button">Start</button></div>
+            </div>
+            <div class="readout" id="arcReadout">TAP A PIPE TO BONK A MOUSER &middot; +10 &middot; PIZZA +25</div>
+          </div>
+        </section>
+
+        <!-- ============ GALLERY ============ -->
+        <section class="view" id="view-gallery" aria-label="Gallery">
+          <div class="apphead">
+            <button class="backbtn" data-go="home" type="button" aria-label="Home">&#9664;</button>
+            <h2>Gallery</h2>
+            <span class="head-sub" id="galCount">0 snaps</span>
+          </div>
+          <div class="view-scroll">
+            <div class="galgrid" id="galGrid"></div>
+            <div class="empty" id="galEmpty">No snaps yet.<br>Open T-Cam and hit the shutter.</div>
+          </div>
+        </section>
+
+        <!-- ============ MISSIONS ============ -->
+        <section class="view" id="view-missions" aria-label="Missions">
+          <div class="apphead">
+            <button class="backbtn" data-go="home" type="button" aria-label="Home">&#9664;</button>
+            <h2>Mission Board</h2>
+            <span class="head-sub" id="missionRank">Rookie</span>
+          </div>
+          <div class="view-scroll">
+            <div class="pointcard"><b id="missionPts">0</b><span>shell points</span><div class="meter"><i id="missionBar" style="width:0%"></i></div><small id="missionNext">50 pts to Shell Soldier</small></div>
+            <div class="list" id="missionList"></div>
+          </div>
+        </section>
+
+        <!-- ============ TERMINAL ============ -->
+        <section class="view" id="view-terminal" aria-label="T-Phone terminal">
+          <div class="apphead">
+            <button class="backbtn" data-go="home" type="button" aria-label="Home">&#9664;</button>
+            <h2>Terminal</h2>
+            <span class="head-sub">TP-OS shell</span>
+          </div>
+          <div class="termwrap">
+            <div class="termout" id="termOut" aria-live="polite"></div>
+            <div class="terminput"><span>&gt;</span><input id="termInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="type HELP"></div>
+          </div>
+        </section>
+
+        <!-- ============ SETTINGS ============ -->
+        <section class="view" id="view-settings" aria-label="Settings">
+          <div class="apphead">
+            <button class="backbtn" data-go="home" type="button" aria-label="Home">&#9664;</button>
+            <h2>Settings</h2>
+            <span class="head-sub">TP-OS 2.6</span>
+          </div>
+          <div class="view-scroll">
+            <div class="list">
+              <div class="setrow"><span><b>Sound</b><small>Voices, ringtone, effects</small></span><button class="toggle on" id="setSound" role="switch" aria-checked="true" type="button"><i></i></button></div>
+              <div class="setrow"><span><b>Haptics</b><small>Vibrate on key taps</small></span><button class="toggle on" id="setHaptic" role="switch" aria-checked="true" type="button"><i></i></button></div>
+              <button class="setrow tap" id="btnTestRing" type="button"><span><b>Test T-Phone ringtone</b><small>Hear the incoming call ring</small></span><em>&#9654;</em></button>
+              <button class="setrow tap" id="btnReplayBoot" type="button"><span><b>Replay boot sequence</b><small>TP-OS startup animation</small></span><em>&#9654;</em></button>
+              <button class="setrow tap danger" id="btnReset" type="button"><span><b id="resetLabel">Reset T-Phone</b><small>Erase messages, photos, points</small></span><em>&#9888;</em></button>
+            </div>
+            <div class="aboutbox">
+              <b>T-PHONE TP-2026</b>
+              <span>TP-OS 2.6 &middot; unit DL-2026</span>
+              <span>Designed and coded by Donatello in the lair, 2 AM.</span>
+              <span>Video chat &middot; voice chat &middot; tracker &middot; T-Cam &middot; Pizza-Rama &middot; Shellraiser remote &middot; mutagen sensor</span>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ============ CALL OVERLAY ============ -->
+      <div class="calloverlay" id="callOverlay" aria-hidden="true">
+        <div class="callstage">
+          <canvas id="callCanvas" width="560" height="700" aria-label="Character video feed"></canvas>
+          <div class="callscan" aria-hidden="true"></div>
+          <div class="calltop">
+            <span class="pill" id="callKind">VIDEO CALL</span>
+            <span class="pill dim" id="callQuality">T-LINK HD</span>
+          </div>
+          <div class="selfcam" id="selfCam">
+            <video id="selfVideo" playsinline autoplay muted></video>
+            <div class="nocam" id="selfCamNote">SELF CAM<br>OFF</div>
+          </div>
+          <div class="callid">
+            <span class="callname" id="callName">Channel</span>
+            <span class="calltime" id="callTimer">00:00</span>
+          </div>
+          <div class="callstatus" id="callStatus">connecting...</div>
+          <div class="caption" id="callCaption" aria-live="polite">Link idle.</div>
+          <div class="micmeter" id="micMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="callctrl">
+          <button class="cb" id="btnMute" aria-pressed="false" type="button"><span class="ci">&#127908;</span><span id="muteLbl">Mic</span></button>
+          <button class="cb" id="btnCam" aria-pressed="false" type="button"><span class="ci">&#128247;</span><span id="camLbl">Cam</span></button>
+          <button class="cb" id="btnSay" type="button"><span class="ci">&#128172;</span><span>Talk</span></button>
+          <button class="cb end" id="btnEnd" type="button"><span class="ci">&#128222;</span><span>End</span></button>
+        </div>
+      </div>
+
+      <!-- ============ INCOMING CALL OVERLAY ============ -->
+      <div class="incoming" id="incomingOverlay" aria-hidden="true">
+        <div class="inc-rings" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="inc-avatar" id="incAvatar">L</div>
+        <div class="inc-kicker" id="incKind">Incoming T-Call</div>
+        <div class="inc-name" id="incName">Leonardo</div>
+        <div class="inc-sub" id="incSub">T-Phone video call</div>
+        <div class="inc-actions">
+          <button class="incbtn decline" id="btnDecline" type="button"><span>&#128222;</span>Decline</button>
+          <button class="incbtn answer" id="btnAnswer" type="button"><span>&#128222;</span>Answer</button>
+        </div>
+      </div>
+
+      <div class="toast" id="toast" role="status"></div>
+
+      <footer class="homebar"><button id="btnHomeBar" type="button" aria-label="Go home"><i></i></button></footer>
+    </div>
+  </div>
+</div>
+
+<!-- ============ BOOT ============ -->
+<div class="boot" id="boot">
+  <div class="boot-inner">
+    <div class="boot-logo" aria-hidden="true">
+      <svg viewBox="0 0 120 120" width="108" height="108">
+        <path d="M60 8 L104 34 L104 86 L60 112 L16 86 L16 34 Z" fill="#1f7a44" stroke="#b8ff5a" stroke-width="3"/>
+        <path d="M60 26 L88 43 L88 77 L60 94 L32 77 L32 43 Z" fill="none" stroke="#0d2b18" stroke-width="2.5"/>
+        <path d="M60 26 L60 94 M32 43 L88 77 M88 43 L32 77" stroke="#0d2b18" stroke-width="2"/>
+        <circle cx="60" cy="60" r="9" fill="#b8ff5a"/>
+      </svg>
+    </div>
+    <div class="boot-title">T-PHONE</div>
+    <div class="boot-sub">TP-OS 2.6 &middot; Donnie build</div>
+    <div class="boot-bar"><i id="bootBar"></i></div>
+    <div class="boot-line" id="bootLine">waking shell relay...</div>
+    <div class="boot-skip">tap to skip</div>
+  </div>
+</div>
+
+<script>
+/* T-PHONE TP-2026 — TP-OS 2.6 (offline, single-file) */
+(function () {
+  'use strict';
+
+  var STORE = 'tphone_tp2026_v1';
+
+  /* ================= CHARACTERS ================= */
+  var CHARS = {
+    leo: {
+      name: 'Leonardo', short: 'Leo', role: 'Team leader / field command', ext: '0101',
+      color: '#63b3ff', mask: '#2f6fd0', status: 'on', dot: '#4be37d',
+      pitch: 118, rate: 1.0, f1: 520, f2: 1180, gravel: 0.06,
+      greet: [
+        'T-Phone video link is up. I read you loud and clear. What is your position?',
+        'Leonardo here. Good to see your face on the T-Phone. Report in.',
+        'T-Link is secure. I have got the team standing by. What do you need?'
+      ],
+      lines: [
+        'Copy that. Keep the formation tight and stay off the streets.',
+        'I hear you. Hold your position and I will bring the team around.',
+        'Good work. Donnie outdid himself with this T-Phone.',
+        'Stay focused. Report anything unusual on the block.',
+        'Understood. Move quiet, move together.'
+      ],
+      vox: 'Leonardo. Channel one. Leading the formation.'
+    },
+    raph: {
+      name: 'Raphael', short: 'Raph', role: 'Assault / heavy hitter', ext: '0102',
+      color: '#ff5d5d', mask: '#c93030', status: 'on', dot: '#4be37d',
+      pitch: 92, rate: 0.95, f1: 460, f2: 1040, gravel: 0.34,
+      greet: [
+        'Yeah, I hear you. Make it quick, I got a punching bag with a face on it.',
+        'T-Phone works. Now point me at something that needs hitting.',
+        'You woke me up for a video call? Fine. What is the job?'
+      ],
+      lines: [
+        'Tell Leo I am already two rooftops ahead of him.',
+        'Yeah yeah, I hear you. Say the word and I move.',
+        'If this is another pizza call, I am hanging up.',
+        'Shell Cell, T-Phone, whatever. As long as it rings when trouble shows up.',
+        'I am in. Let us go break something.'
+      ],
+      vox: 'Raphael. Channel two. Somebody better be in trouble.'
+    },
+    donnie: {
+      name: 'Donatello', short: 'Donnie', role: 'Tech / T-Phone inventor', ext: '0103',
+      color: '#b98bff', mask: '#7a4fd0', status: 'on', dot: '#4be37d',
+      pitch: 136, rate: 1.12, f1: 560, f2: 1360, gravel: 0.1,
+      greet: [
+        'T-Phone link confirmed. Video and voice chat are running on the new firmware.',
+        'Donnie here. Signal locked. I boosted the T-Link gain by twelve percent, you are welcome.',
+        'T-Phone diagnostics are nominal. I can see and hear you perfectly.'
+      ],
+      lines: [
+        'I am routing your call through three sewer junctions. Nobody can trace it.',
+        'Careful with that setting. I calibrated it at two in the morning.',
+        'The T-Phone is reading a clean link. Diagnostics are nominal.',
+        'If the camera glitches, flip it. Or reboot. Mostly reboot.',
+        'I built the T-Phone, the Shellraiser remote, and the pizza app. You are welcome.'
+      ],
+      vox: 'Donatello. Channel three. Please do not press the red button.'
+    },
+    mikey: {
+      name: 'Michelangelo', short: 'Mikey', role: 'Scout / morale / pizza', ext: '0104',
+      color: '#ff9d4d', mask: '#e07a1f', status: 'on', dot: '#4be37d',
+      pitch: 162, rate: 1.18, f1: 600, f2: 1520, gravel: 0.08,
+      greet: [
+        'Cowabunga dude! You are on video! T-Phone is totally tubular today.',
+        'Hey hey, you called the party line. What is up?',
+        'Booyakasha! I can see you on the T-Phone. This is my favorite toy ever.'
+      ],
+      lines: [
+        'I am on scout duty. Also I found pizza. Mostly pizza.',
+        'Dude, did you try the Pizza-Rama app? I ordered three pies. For research.',
+        'Mouser Mash is the best game ever. My high score is a secret. It is not good.',
+        'Say pizza. Please say pizza.',
+        'Cowabunga! T-Phone party line, baby!'
+      ],
+      vox: 'Michelangelo. Channel four. Cowabunga!'
+    },
+    splinter: {
+      name: 'Master Splinter', short: 'Splinter', role: 'Sensei / counsel', ext: '0100',
+      color: '#dcdcdc', mask: '#8a8a8a', status: 'away', dot: '#ffb648',
+      pitch: 104, rate: 0.82, f1: 430, f2: 980, gravel: 0.24,
+      greet: [
+        'My son. Breathe. A clear mind finds the path a rushed foot will miss.',
+        'The T-Phone carries your voice and your face. Let it also carry patience.',
+        'I am here. Speak, and speak truly.'
+      ],
+      lines: [
+        'Strength without stillness is only noise. Be still, then move.',
+        'I am here, my student. What troubles you?',
+        'A tool is only as wise as the hand that holds it.',
+        'Remember, my son: the shell protects, but the heart leads.',
+        'Yes. I am listening.'
+      ],
+      vox: 'Master Splinter. Channel five. The lesson continues.'
+    },
+    april: {
+      name: 'April O\'Neil', short: 'April', role: 'Intelligence / Channel 6', ext: '0106',
+      color: '#ffd666', mask: '#d8a52a', status: 'on', dot: '#4be37d',
+      pitch: 186, rate: 1.05, f1: 700, f2: 1720, gravel: 0.04,
+      greet: [
+        'April here. I have got you on video. What is the story?',
+        'T-Phone video call, nice. I have got movement downtown.',
+        'You are breaking up a little, but I can see you. Go ahead.'
+      ],
+      lines: [
+        'Keep that channel open. If this goes sideways I want to know first.',
+        'My source says the drop happens at midnight. Sending coordinates to your T-Phone now.',
+        'I have got the story, I just need the turtles to show up.',
+        'Careful out there. I cannot run the headline if you get caught.',
+        'Got you. Reading you five by five.'
+      ],
+      vox: 'April O Neil. Channel six. I have got the story.'
+    },
+    casey: {
+      name: 'Casey Jones', short: 'Casey', role: 'Muscle / vigilante', ext: '0107',
+      color: '#a8d68c', mask: '#6b9a52', status: 'away', dot: '#ffb648',
+      pitch: 112, rate: 1.08, f1: 500, f2: 1200, gravel: 0.3,
+      greet: [
+        'Casey here. You want something broken or something bent?',
+        'Goongala! T-Phone says you need a guy with a hockey stick.',
+        'Yeah yeah, I hear you. Let me grab my mask.'
+      ],
+      lines: [
+        'I am in the van. Somebody tell me where the trouble is.',
+        'Goongala! T-Phone, Shell Cell, whatever. I answer on the first ring.',
+        'You called the right lunatic. What are we hitting?',
+        'Hockey stick is polished, mask is on. Let us roll.',
+        'Tell Raph I am still winning.'
+      ],
+      vox: 'Casey Jones. Channel seven. Goongala.'
+    },
+    karai: {
+      name: 'Karai', short: 'Karai', role: 'Foot Clan / wildcard', ext: '0108',
+      color: '#ff5f9e', mask: '#c2185b', status: 'on', dot: '#ff5f9e',
+      pitch: 150, rate: 0.98, f1: 640, f2: 1490, gravel: 0.18,
+      greet: [
+        'Karai. Speak quickly, this channel is not exactly official.',
+        'You called me on the T-Phone. Brave, or stupid. Probably both.',
+        'I am listening. Make it worth my time.'
+      ],
+      lines: [
+        'The Foot does not forget. Neither do I.',
+        'You want my help? Then stop calling me the enemy.',
+        'Careful, turtle. Trust is a blade that cuts both ways.',
+        'Do not make this boring.',
+        'Your T-Phone is impressive. Donnie should watch his back.'
+      ],
+      vox: 'Karai. Channel eight. Try not to make this boring.'
+    }
+  };
+
+  var ORDER = ['leo', 'raph', 'donnie', 'mikey', 'splinter', 'april', 'casey', 'karai'];
+  var EXT = { '0101': 'leo', '0102': 'raph', '0103': 'donnie', '0104': 'mikey', '0100': 'splinter', '0106': 'april', '0107': 'casey', '0108': 'karai' };
+
+  var HEAR_YOU = {
+    leo: ['I hear you. Your feed is clean on my end.', 'Copy that. Keep talking, I am listening.', 'Your voice is coming through loud and clear.'],
+    raph: ['Yeah, I hear you. Speak up, I am on a rooftop.', 'Got it. Say the word and I move.', 'Loud and clear. What do you need?'],
+    donnie: ['Audio is clean. Forty eight kilohertz, no dropouts.', 'I hear you. Voice link is stable. Go ahead.', 'Mic is picking you up perfectly.'],
+    mikey: ['Whoa, I can hear you! This is so cool.', 'Loud and clear, dude. Cowabunga.', 'I hear you! Say pizza. Please say pizza.'],
+    splinter: ['I hear you, my student. Speak with purpose.', 'Your voice reaches me. Breathe, then continue.', 'Yes. I am listening.'],
+    april: ['I hear you. Channel is clear on my side.', 'Got you. What is the story?', 'Reading you five by five.'],
+    casey: ['Yeah yeah, I hear you. Make it snappy.', 'Loud and clear. What are we hitting?', 'I got you, dude.'],
+    karai: ['I hear you. Speak quickly.', 'Your voice carries. Say what you want.', 'Channel is open. Do not waste it.']
+  };
+
+  var MSG_REPLIES = {
+    leo: {
+      greet: ['Leo here. Good to hear from you. What is your status?', 'Copy. I am reading you. Keep it brief.'],
+      pizza: ['Pizza again? Fine. Get extra for the team and stay out of sight.', 'One pie. One. We still have a patrol after this.'],
+      foot: ['Foot activity? Send me the coordinates and stay put until I arrive.', 'Understood. Keep your distance from Shredder.'],
+      tech: ['The T-Phone is working well. Donnie did good work on it.', 'T-Phone link is green on my end.'],
+      default: ['Copy that. Keep your T-Phone on you.', 'Understood. Stay sharp and check in every ten minutes.', 'Good work. I will let the others know.']
+    },
+    raph: {
+      greet: ['Yeah, what do you want?', 'Raph here. Make it quick.'],
+      pizza: ['Pizza? Now you are talking. Extra pepperoni or do not bother.', 'Finally, a plan I can get behind.'],
+      foot: ['Foot goons? Point me at them. I am already cracking my knuckles.', 'Shredder again? Good. I owe him a bruise.'],
+      tech: ['T-Phone is fine. Long as it rings when trouble shows up.', 'Do not tell Donnie I said this, but the T-Phone is actually pretty good.'],
+      default: ['Yeah yeah, got it.', 'Fine. I am on my way.', 'Whatever it is, make it worth my time.', 'Copy. Raph out.']
+    },
+    donnie: {
+      greet: ['Donnie here. T-Phone link is green. What is up?', 'Hey! You are texting on my favorite invention.'],
+      pizza: ['I can order through the app, but I am not carrying it through the sewer again.', 'Pizza-Rama order is queued. Try the tracker after you place it.'],
+      foot: ['Foot tech? Do not touch it. Send me a photo with the T-Cam.', 'Shredder means trouble. Keep your distance and I will trace the signal.'],
+      tech: ['T-Phone OS 2.6. Video chat, voice chat, tracker, T-Cam, all running offline.', 'If the camera glitches, flip it or reboot. Works every time.'],
+      default: ['Got it. I will patch it into the T-Phone relay.', 'Copy. I am watching the tracker.', 'T-Phone diagnostics say we are good.', 'Message received. Talk soon.']
+    },
+    mikey: {
+      greet: ['DUDE! You texted! This T-Phone is totally tubular!', 'Hey hey! What is up, shell brother?'],
+      pizza: ['PIZZA?! Did somebody say pizza?! Order the stuffed crust. Trust me, dude.', 'Pizza-Rama delivers to the manhole now. Best day ever!'],
+      foot: ['Foot Clan? Boo. Let us go bonk some mousers instead.', 'Shredder? Ugh, that guy never takes a day off.'],
+      tech: ['T-Phone T-Cam is my favorite. I took forty pictures of pizza.', 'Mouser Mash high score: do not ask. Okay it is eleven.'],
+      default: ['Cowabunga!', 'Dude, yes!', 'Totally tubular.', 'Booyakasha! T-Phone party!', 'Send me a pizza emoji. Please.']
+    },
+    splinter: {
+      greet: ['Hello, my son. I am glad you reached out.', 'I am here. Speak when you are ready.'],
+      pizza: ['Pizza again? A little restraint would serve you well. A little.', 'If you must order, bring a slice for your brothers.'],
+      foot: ['The Foot is a shadow that grows when you feed it. Be cautious.', 'Anger is a blade with no hilt. Stay calm, my son.'],
+      tech: ['Donatello has built a remarkable device. Use it wisely.', 'A phone is a tool for connection. Do not let it replace presence.'],
+      default: ['Patience, my son. The answer will come.', 'I hear you. Breathe first, then act.', 'Yes. I am listening.', 'Well said.']
+    },
+    april: {
+      greet: ['Hey! What is up? I am chasing a lead downtown.', 'April here. Talk to me.'],
+      pizza: ['Pizza sounds great. Just do not get any on the evidence.', 'I am in. Extra cheese.'],
+      foot: ['Foot sighting? Send me the location. This could be the story.', 'Shredder is bad news. I will start making calls.'],
+      tech: ['The T-Phone is incredible. Can I borrow it for an interview?', 'Donnie\'s T-Cam takes a great photo.'],
+      default: ['Got it. Keep me posted.', 'I am on it. Talk soon.', 'Thanks! I will check in later.', 'Interesting. Tell me more.']
+    },
+    casey: {
+      greet: ['Casey here. What is up?', 'Goongala! What do you need?'],
+      pizza: ['Pizza! Now you are speaking my language.', 'Pizza and a hockey game. Let us go.'],
+      foot: ['Foot goons? I will bring the stick.', 'Shredder? Let us go break something.'],
+      tech: ['T-Phone is cool. I dropped mine twice and it still works.', 'T-Cam is great for action shots.'],
+      default: ['Goongala!', 'Yeah yeah, I hear you.', 'On it. Give me five minutes.', 'Casey out.']
+    },
+    karai: {
+      greet: ['Karai. You texted. This better be interesting.', 'I am listening, turtle.'],
+      pizza: ['Pizza? You are more like your orange brother than you think.', 'Fine. One slice. Do not make it weird.'],
+      foot: ['The Foot is moving. I will tell you what I can, when I can.', 'Shredder does not forgive mistakes. Neither do I.'],
+      tech: ['The T-Phone is impressive tech. Do not let it fall into the wrong hands.', 'Donnie built a clever toy.'],
+      default: ['Do not waste my time.', 'Fine. I will consider it.', 'We will see.', 'Careful, turtle.']
+    }
+  };
+
+  var MENU = [
+    { id: 'pep', emoji: '\u{1F355}', name: 'Pepperoni Pie', desc: 'Classic 8-slice · extra pepperoni', price: 12.99 },
+    { id: 'cheese', emoji: '\u{1F9C0}', name: 'Cheese Pie', desc: 'Mozzarella, tomato, basil', price: 10.99 },
+    { id: 'stuffed', emoji: '\u{1F35E}', name: 'Mikey\'s Stuffed Crust', desc: 'Double cheese inside the crust', price: 14.99 },
+    { id: 'meat', emoji: '\u{1F356}', name: 'Meat Lover\'s', desc: 'Pepperoni, sausage, bacon', price: 15.99 },
+    { id: 'veggie', emoji: '\u{1F966}', name: 'Garden Veggie', desc: 'Mushroom, olive, pepper, onion', price: 13.49 },
+    { id: 'anchovy', emoji: '\u{1F41F}', name: 'Anchovy Surprise', desc: 'Do not ask. Raph dares you.', price: 9.99 }
+  ];
+
+  var MISSIONS = [
+    { id: 'call', title: 'Ring a teammate', desc: 'Start a voice or video call from Phone', pts: 25 },
+    { id: 'text', title: 'Text the crew', desc: 'Send a message in Messages', pts: 25 },
+    { id: 'trace', title: 'Trace a turtle', desc: 'Lock a target in Turtle Tracker', pts: 25 },
+    { id: 'pizza', title: 'Order a pizza', desc: 'Place an order in Pizza-Rama', pts: 25 },
+    { id: 'snap', title: 'Snap a photo', desc: 'Take a picture in T-Cam', pts: 25 },
+    { id: 'mash', title: 'Mash 10 mousers', desc: 'Score 100+ in Mouser Mash', pts: 25 }
+  ];
+
+  var RANKS = [
+    { at: 0, name: 'Rookie' },
+    { at: 50, name: 'Shell Soldier' },
+    { at: 100, name: 'Ninja' },
+    { at: 150, name: 'Master' }
+  ];
+
+  var MUTAGEN_RESULTS = [
+    { level: 'clean', label: 'CLEAN', text: 'No mutagen signature. Smells like a normal Tuesday.' },
+    { level: 'clean', label: 'CLEAN', text: 'Air quality: sewer normal. 2% mutagen background.' },
+    { level: 'clean', label: 'CLEAN', text: 'Organic matter: pepperoni. 100% edible. Probably.' },
+    { level: 'warn', label: 'TRACE 14%', text: 'Residual ooze detected. Probably Bebop. Keep your distance.' },
+    { level: 'warn', label: 'FALSE POSITIVE', text: 'Pizza sauce detected. Mikey has been here.' },
+    { level: 'warn', label: 'FOOT TECH', text: 'Non-mutagenic tech residue. Still bad news.' },
+    { level: 'danger', label: 'OOZE CANISTER', text: 'OOZE CANISTER DETECTED · Sector 7 · 3.2 m · approach with caution.' },
+    { level: 'danger', label: 'SPIKE 88%', text: 'Mutagen spike 88% · Kraang signature · call Donnie immediately.' },
+    { level: 'danger', label: 'MUTAGEN 61%', text: 'Unknown mutagen source · 1.8 m · do not touch it.' }
+  ];
+
+  /* ================= STATE ================= */
+  var state = {
+    threads: {},
+    recents: [],
+    unread: {},
+    snaps: [],
+    orders: [],
+    scans: [],
+    best: 0,
+    points: 0,
+    missions: {},
+    lastOrder: null,
+    settings: { sound: true, haptics: true },
+    booted: false,
+    cart: {}
+  };
+
+  function seedThreads() {
+    var now = Date.now();
+    if (!state.threads.donnie) {
+      state.threads.donnie = [
+        { from: 'them', text: 'T-Phone OS 2.6 is live. Video and voice chat are installed. Try the T-Cam!', ts: now - 540000 }
+      ];
+      state.unread.donnie = 1;
+    }
+    if (!state.threads.mikey) {
+      state.threads.mikey = [
+        { from: 'them', text: 'DUDE! New T-Phone?! Call me!! \u{1F355}', ts: now - 180000 }
+      ];
+      state.unread.mikey = 1;
+    }
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE);
+      if (raw) {
+        var s = JSON.parse(raw);
+        if (s && typeof s === 'object') {
+          if (s.threads && typeof s.threads === 'object') state.threads = s.threads;
+          if (Array.isArray(s.recents)) state.recents = s.recents.slice(0, 30);
+          if (s.unread && typeof s.unread === 'object') state.unread = s.unread;
+          if (Array.isArray(s.snaps)) state.snaps = s.snaps.filter(function (x) { return typeof x === 'string' && x.indexOf('data:image') === 0; }).slice(0, 8);
+          if (Array.isArray(s.orders)) state.orders = s.orders.slice(0, 20);
+          if (Array.isArray(s.scans)) state.scans = s.scans.slice(0, 10);
+          if (typeof s.best === 'number') state.best = s.best;
+          if (typeof s.points === 'number') state.points = s.points;
+          if (s.missions && typeof s.missions === 'object') state.missions = s.missions;
+          if (s.lastOrder) state.lastOrder = s.lastOrder;
+          if (s.settings) {
+            state.settings.sound = s.settings.sound !== false;
+            state.settings.haptics = s.settings.haptics !== false;
+          }
+          if (s.booted) state.booted = true;
+        }
+      }
+    } catch (e) {}
+    seedThreads();
+  }
+
+  function save() {
+    try {
+      var copy = JSON.parse(JSON.stringify(state));
+      copy.cart = {};
+      localStorage.setItem(STORE, JSON.stringify(copy));
+    } catch (e) {}
+  }
+
+  /* ================= DOM HELPERS ================= */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function stamp(ts) {
+    var d = ts ? new Date(ts) : new Date();
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function pickOther(arr, last) {
+    if (!arr || !arr.length) return '';
+    var v = pick(arr), tries = 0;
+    while (arr.length > 1 && v === last && tries++ < 6) v = pick(arr);
+    return v;
+  }
+  function haptic(ms) {
+    if (!state.settings.haptics) return;
+    if (navigator.vibrate) { try { navigator.vibrate(ms || 12); } catch (e) {} }
+  }
+
+  var dom = {};
+  function cacheDom() {
+    [
+      'boot', 'bootBar', 'bootLine', 'stTime', 'battPct', 'battFill', 'heroClock', 'heroDate', 'wKicker', 'wRank',
+      'wPts', 'wMissed', 'wUnread', 'badgePhone', 'badgeMsg', 'phoneNet', 'dialNum', 'dialDel', 'dialHint', 'btnDialVoice', 'btnDialVideo', 'recentsList', 'contactsList',
+      'msgHeadList', 'msgHeadChat', 'msgBack', 'msgChatName', 'msgChatSub', 'msgThreadsWrap', 'msgThreads', 'msgChatWrap',
+      'msgLog', 'msgInput', 'msgSend', 'mapCanvas', 'trackerChips', 'trackerReadout', 'trackerSig', 'btnTrace', 'btnSweep',
+      'camStage', 'camVideo', 'camFallback', 'camFlash', 'camStamp', 'camStatus', 'camNote', 'camFilters', 'btnCamFlip', 'btnShutter', 'btnCamLink', 'camStart', 'camDot', 'camMode',
+      'pizzaMenuWrap', 'pizzaMenu', 'pizzaOrderWrap', 'cartBar', 'cartTotal', 'cartCount', 'btnOrder',
+      'vanCanvas', 'srIgnition', 'srLights', 'srDoors', 'srHorn', 'srTurbo', 'srReturn', 'srReadout', 'srLink',
+      'mutVideo', 'mutFallback', 'mutBeam', 'mutStatus', 'btnMutScan', 'btnMutCam', 'mutResult', 'mutHistory',
+      'arcCanvas', 'arcOver', 'btnArcStart', 'arcScore', 'arcTime', 'arcBest', 'arcReadout',
+      'galGrid', 'galEmpty', 'galCount', 'missionPts', 'missionBar', 'missionNext', 'missionRank', 'missionList',
+      'termOut', 'termInput', 'setSound', 'setHaptic', 'btnTestRing', 'btnReplayBoot', 'btnReset', 'resetLabel',
+      'callOverlay', 'callCanvas', 'callKind', 'callQuality', 'selfCam', 'selfVideo', 'selfCamNote', 'callName',
+      'callTimer', 'callStatus', 'callCaption', 'micMeter', 'btnMute', 'muteLbl', 'btnCam', 'camLbl', 'btnSay', 'btnEnd',
+      'incomingOverlay', 'incAvatar', 'incKind', 'incName', 'incSub', 'btnAnswer', 'btnDecline', 'toast', 'btnHomeBar', 'device', 'screen'
+    ].forEach(function (id) { dom[id] = document.getElementById(id); });
+  }
+
+  /* ================= AUDIO ENGINE ================= */
+  var Audio = {
+    ctx: null, master: null, analyser: null, buf: null, unlocked: false,
+    token: 0, bus: null, speaking: false, mouth: 0, engine: null,
+    ensure: function () {
+      if (!this.ctx && !this.unlocked) return null;
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') { try { this.ctx.resume(); } catch (e) {} }
+        return this.ctx;
+      }
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      try {
+        this.ctx = new C();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0.82;
+        this.analyser = this.ctx.createAnalyser();
+        this.analyser.fftSize = 1024;
+        this.master.connect(this.analyser);
+        this.analyser.connect(this.ctx.destination);
+        this.buf = new Uint8Array(this.analyser.fftSize);
+        return this.ctx;
+      } catch (e) { this.ctx = null; return null; }
+    },
+    unlock: function () {
+      this.unlocked = true;
+      var c = this.ensure();
+      if (c && c.state === 'suspended') { try { c.resume(); } catch (e) {} }
+    },
+    level: function () {
+      if (!this.analyser || !this.buf) return 0;
+      try {
+        this.analyser.getByteTimeDomainData(this.buf);
+        var sum = 0;
+        for (var i = 0; i < this.buf.length; i++) { var v = (this.buf[i] - 128) / 128; sum += v * v; }
+        return Math.sqrt(sum / this.buf.length);
+      } catch (e) { return 0; }
+    },
+    tone: function (freq, dur, type, gain, when, slideTo) {
+      if (!state.settings.sound) return;
+      var ctx = this.ensure(); if (!ctx) return;
+      var t0 = (when == null ? ctx.currentTime : when);
+      try {
+        var osc = ctx.createOscillator();
+        var g = ctx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, t0);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain || 0.15), t0 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g); g.connect(this.master);
+        osc.start(t0); osc.stop(t0 + dur + 0.03);
+      } catch (e) {}
+    },
+    noise: function (dur, gain, when, hp, lp) {
+      if (!state.settings.sound) return;
+      var ctx = this.ensure(); if (!ctx) return;
+      try {
+        var t0 = (when == null ? ctx.currentTime : when);
+        var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+        var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        var d = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        var src = ctx.createBufferSource(); src.buffer = buf;
+        var f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp || 1200;
+        var g = ctx.createGain(); g.gain.value = gain || 0.05;
+        var node = f;
+        if (lp) {
+          var lpf = ctx.createBiquadFilter(); lpf.type = 'lowpass'; lpf.frequency.value = lp;
+          f.connect(lpf); node = lpf;
+        }
+        src.connect(f); node.connect(g); g.connect(this.master);
+        src.start(t0);
+      } catch (e) {}
+    },
+    dtmf: function (key) {
+      if (!state.settings.sound) return;
+      var ctx = this.ensure(); if (!ctx) return;
+      var map = { '1': [0, 0], '2': [1, 0], '3': [2, 0], '4': [0, 1], '5': [1, 1], '6': [2, 1], '7': [0, 2], '8': [1, 2], '9': [2, 2], '*': [0, 3], '0': [1, 3], '#': [2, 3] };
+      var m = map[key]; if (!m) return;
+      var lo = [697, 770, 852, 941][m[1]];
+      var hi = [1209, 1336, 1477, 1633][m[0]];
+      var t = ctx.currentTime;
+      this.tone(lo, 0.13, 'sine', 0.07, t);
+      this.tone(hi, 0.13, 'sine', 0.06, t);
+    },
+    dial: function () {
+      if (!state.settings.sound) return;
+      var ctx = this.ensure(); if (!ctx) return;
+      var t = ctx.currentTime;
+      this.tone(350, 0.42, 'sine', 0.055, t);
+      this.tone(440, 0.42, 'sine', 0.055, t);
+    },
+    ringBurst: function (when) {
+      if (!state.settings.sound) return;
+      var ctx = this.ensure(); if (!ctx) return;
+      var t = (when == null ? ctx.currentTime : when);
+      var seq = [[659.25, 0], [830.61, 0.085], [987.77, 0.17], [1318.51, 0.255], [987.77, 0.44], [1318.51, 0.53]];
+      for (var i = 0; i < seq.length; i++) {
+        var f = seq[i][0], off = seq[i][1];
+        this.tone(f, 0.12, 'triangle', 0.11, t + off);
+        this.tone(f / 2, 0.12, 'square', 0.022, t + off);
+      }
+      this.tone(440, 0.05, 'square', 0.03, t + 0.72);
+      this.tone(880, 0.07, 'square', 0.03, t + 0.78);
+    },
+    chime: function () {
+      var ctx = this.ensure(); if (!ctx) return;
+      var t = ctx.currentTime;
+      this.tone(660, 0.12, 'triangle', 0.10, t);
+      this.tone(880, 0.12, 'triangle', 0.09, t + 0.09);
+      this.tone(1320, 0.2, 'triangle', 0.09, t + 0.18);
+    },
+    blip: function (freq, dur) {
+      var ctx = this.ensure(); if (!ctx) return;
+      this.tone(freq || 1400, dur || 0.05, 'square', 0.045, ctx.currentTime);
+    },
+    shutter: function () {
+      var ctx = this.ensure(); if (!ctx) return;
+      var t = ctx.currentTime;
+      this.noise(0.05, 0.09, t, 1800);
+      this.tone(1800, 0.03, 'square', 0.05, t);
+      this.tone(900, 0.05, 'square', 0.04, t + 0.045);
+    },
+    whoosh: function () {
+      var ctx = this.ensure(); if (!ctx) return;
+      this.noise(0.25, 0.05, ctx.currentTime, 400, 2400);
+    },
+    error: function () {
+      var ctx = this.ensure(); if (!ctx) return;
+      this.tone(180, 0.16, 'square', 0.06, ctx.currentTime);
+    },
+    horn: function () {
+      var ctx = this.ensure(); if (!ctx) return;
+      var t = ctx.currentTime;
+      [392, 494].forEach(function (f) { Audio.tone(f, 0.22, 'square', 0.06, t); Audio.tone(f, 0.22, 'square', 0.06, t + 0.28); });
+    },
+    turbo: function () {
+      var ctx = this.ensure(); if (!ctx) return;
+      var t = ctx.currentTime;
+      this.tone(160, 0.7, 'sawtooth', 0.07, t, 760);
+      this.noise(0.65, 0.06, t, 500, 3200);
+    },
+    startEngine: function () {
+      if (!state.settings.sound) return;
+      var ctx = this.ensure(); if (!ctx) return;
+      if (this.engine) return;
+      try {
+        var t = ctx.currentTime;
+        var g = ctx.createGain(); g.gain.value = 0.0001;
+        g.gain.exponentialRampToValueAtTime(0.05, t + 0.25);
+        var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 240; lp.Q.value = 2;
+        var o1 = ctx.createOscillator(); o1.type = 'sawtooth'; o1.frequency.value = 52;
+        var o2 = ctx.createOscillator(); o2.type = 'square'; o2.frequency.value = 26;
+        var lfo = ctx.createOscillator(); lfo.frequency.value = 7;
+        var lg = ctx.createGain(); lg.gain.value = 3.5;
+        lfo.connect(lg); lg.connect(o1.frequency);
+        var g2 = ctx.createGain(); g2.gain.value = 0.5;
+        o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(this.master);
+        o1.start(); o2.start(); lfo.start();
+        this.engine = { g: g, o1: o1, o2: o2, lfo: lfo, lp: lp };
+      } catch (e) {}
+    },
+    setEnginePitch: function (speed) {
+      if (!this.engine || !this.ctx) return;
+      try {
+        var f = 52 + speed * 0.9;
+        this.engine.o1.frequency.setTargetAtTime(f, this.ctx.currentTime, 0.08);
+        this.engine.o2.frequency.setTargetAtTime(f / 2, this.ctx.currentTime, 0.08);
+        this.engine.lp.frequency.setTargetAtTime(240 + speed * 12, this.ctx.currentTime, 0.1);
+      } catch (e) {}
+    },
+    stopEngine: function () {
+      if (!this.engine || !this.ctx) { this.engine = null; return; }
+      try {
+        var t = this.ctx.currentTime, e = this.engine;
+        e.g.gain.cancelScheduledValues(t);
+        e.g.gain.setValueAtTime(e.g.gain.value, t);
+        e.g.gain.linearRampToValueAtTime(0.0001, t + 0.18);
+        setTimeout(function () {
+          try { e.o1.stop(); e.o2.stop(); e.lfo.stop(); e.g.disconnect(); } catch (er) {}
+        }, 260);
+      } catch (e) {}
+      this.engine = null;
+    },
+    stopSpeech: function () {
+      this.token++;
+      this.speaking = false;
+      this.mouth = 0;
+      var old = this.bus;
+      this.bus = null;
+      if (old && this.ctx) {
+        try {
+          var t = this.ctx.currentTime;
+          old.gain.cancelScheduledValues(t);
+          old.gain.setValueAtTime(old.gain.value, t);
+          old.gain.linearRampToValueAtTime(0.0001, t + 0.05);
+          setTimeout(function () { try { old.disconnect(); } catch (e) {} }, 140);
+        } catch (e) {}
+      }
+    },
+    syllables: function (word) {
+      var w = word.toLowerCase().replace(/[^a-z]/g, '');
+      if (!w) return 1;
+      var groups = w.match(/[aeiouy]+/g);
+      var n = groups ? groups.length : 1;
+      if (w.length > 8) n += 1;
+      return Math.max(1, Math.min(4, n));
+    },
+    speak: function (text, key, onWord, onDone) {
+      var prof = CHARS[key] || CHARS.leo;
+      var myToken = ++this.token;
+      this.speaking = true;
+      var self = this;
+      var ctx = state.settings.sound ? this.ensure() : null;
+      var words = text.split(/\s+/).filter(Boolean);
+      if (!ctx) {
+        var tAcc = 60;
+        words.forEach(function (w, i) {
+          tAcc += 40 + self.syllables(w) * (115 / prof.rate);
+          (function (at, idx, isLast) {
+            setTimeout(function () {
+              if (myToken !== self.token) return;
+              if (onWord) onWord(idx);
+              if (isLast) { self.speaking = false; self.mouth = 0; if (onDone) onDone(); }
+            }, at);
+          })(tAcc, i, i === words.length - 1);
+        });
+        if (!words.length) { this.speaking = false; if (onDone) onDone(); }
+        return;
+      }
+      var bus = ctx.createGain();
+      bus.gain.value = 1;
+      bus.connect(this.master);
+      this.bus = bus;
+      var t0 = ctx.currentTime + 0.06;
+      var cursor = t0;
+      var starts = [];
+      words.forEach(function (word, wi) {
+        var syl = self.syllables(word);
+        starts.push({ at: cursor, index: wi });
+        for (var s = 0; s < syl; s++) {
+          var dur = (0.112 / prof.rate) * (0.86 + Math.random() * 0.3);
+          var isLast = (wi === words.length - 1) && (s === syl - 1);
+          var base = prof.pitch * (0.9 + Math.random() * 0.2);
+          if (isLast) base *= 0.82;
+          var osc = ctx.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(base, cursor);
+          osc.frequency.linearRampToValueAtTime(base * (isLast ? 0.86 : 1.04), cursor + dur);
+          var lfo = ctx.createOscillator();
+          var lfoGain = ctx.createGain();
+          lfo.frequency.value = 5.5 + Math.random() * 2;
+          lfoGain.gain.value = 2.5;
+          lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+          var lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass'; lp.frequency.value = 2600;
+          var b1 = ctx.createBiquadFilter();
+          b1.type = 'bandpass'; b1.frequency.value = prof.f1; b1.Q.value = 5;
+          var b2 = ctx.createBiquadFilter();
+          b2.type = 'bandpass'; b2.frequency.value = prof.f2; b2.Q.value = 8;
+          var mix = ctx.createGain(); mix.gain.value = 1.8;
+          var g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, cursor);
+          g.gain.exponentialRampToValueAtTime(0.5, cursor + 0.018);
+          g.gain.exponentialRampToValueAtTime(0.0001, cursor + dur);
+          osc.connect(lp);
+          lp.connect(b1); lp.connect(b2);
+          b1.connect(mix); b2.connect(mix);
+          mix.connect(g); g.connect(bus);
+          osc.start(cursor); osc.stop(cursor + dur + 0.03);
+          lfo.start(cursor); lfo.stop(cursor + dur + 0.03);
+          if (prof.gravel > 0.12) self.noise(dur * 0.5, 0.012 * prof.gravel * 4, cursor, 900);
+          cursor += dur;
+        }
+        cursor += 0.035 / prof.rate;
+      });
+      starts.forEach(function (st) {
+        var delay = Math.max(0, (st.at - ctx.currentTime) * 1000);
+        setTimeout(function () {
+          if (myToken !== self.token) return;
+          if (onWord) onWord(st.index);
+        }, delay);
+      });
+      var mouthTimer = setInterval(function () {
+        if (myToken !== self.token) { clearInterval(mouthTimer); return; }
+        self.mouth = self.speaking ? (0.25 + 0.75 * Math.abs(Math.sin(Date.now() / 90))) * (0.6 + 0.4 * Math.random()) : 0;
+      }, 70);
+      var endDelay = Math.max(0, (cursor - ctx.currentTime) * 1000) + 120;
+      setTimeout(function () {
+        clearInterval(mouthTimer);
+        if (myToken !== self.token) return;
+        self.speaking = false;
+        self.mouth = 0;
+        if (onDone) onDone();
+      }, endDelay);
+    }
+  };
+
+  /* ================= PORTRAITS ================= */
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+  function ellipse(ctx, x, y, rx, ry) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  }
+
+  function drawFace(ctx, key, t, mouth, blink) {
+    var c = CHARS[key] || CHARS.leo;
+    var W = ctx.canvas.width, H = ctx.canvas.height;
+    ctx.save();
+    ctx.clearRect(0, 0, W, H);
+    ctx.scale(W / 100, H / 100);
+
+    // backdrop
+    var bg = ctx.createRadialGradient(50, 42, 6, 50, 52, 72);
+    bg.addColorStop(0, '#123222');
+    bg.addColorStop(1, '#040f09');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 100, 100);
+
+    // accent halo + t-link rings
+    ctx.strokeStyle = c.color;
+    ctx.globalAlpha = 0.2;
+    ctx.lineWidth = 0.8;
+    ellipse(ctx, 50, 52, 38, 38); ctx.stroke();
+    ctx.globalAlpha = 0.08;
+    ellipse(ctx, 50, 52, 46, 46); ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    var human = (key === 'april' || key === 'casey' || key === 'karai');
+    var rat = (key === 'splinter');
+    var skin = human ? (key === 'april' ? '#e8b18a' : key === 'karai' ? '#e3b28f' : '#d9a37c') : (rat ? '#a9a29b' : '#7fb356');
+    var shade = human ? (key === 'april' ? '#c78f6a' : key === 'karai' ? '#c18f6d' : '#b8825f') : (rat ? '#8b857e' : '#5f8a3f');
+
+    // shoulders
+    ctx.fillStyle = human ? (key === 'april' ? '#c9a63a' : key === 'karai' ? '#241a20' : '#2f3a33') : (rat ? '#6b4a3a' : '#3d6b2c');
+    ellipse(ctx, 50, 104, 40, 30); ctx.fill();
+
+    if (rat) {
+      ctx.fillStyle = shade;
+      ellipse(ctx, 27, 28, 9, 10); ctx.fill();
+      ellipse(ctx, 73, 28, 9, 10); ctx.fill();
+      ctx.fillStyle = '#c9a09a';
+      ellipse(ctx, 27, 28, 5, 6); ctx.fill();
+      ellipse(ctx, 73, 28, 5, 6); ctx.fill();
+    }
+
+    if (human) {
+      ctx.fillStyle = key === 'april' ? '#b8451f' : key === 'karai' ? '#171310' : '#241d18';
+      ellipse(ctx, 50, 48, 33, 32); ctx.fill();
+      if (key === 'april' || key === 'karai') {
+        ellipse(ctx, 24, 66, 10, 22); ctx.fill();
+        ellipse(ctx, 76, 66, 10, 22); ctx.fill();
+      }
+    }
+
+    // head
+    ctx.fillStyle = skin;
+    if (rat) {
+      ctx.beginPath();
+      ctx.moveTo(50, 20);
+      ctx.bezierCurveTo(70, 22, 78, 40, 70, 56);
+      ctx.bezierCurveTo(64, 72, 58, 82, 50, 82);
+      ctx.bezierCurveTo(42, 82, 36, 72, 30, 56);
+      ctx.bezierCurveTo(22, 40, 30, 22, 50, 20);
+      ctx.closePath(); ctx.fill();
+    } else {
+      ellipse(ctx, 50, 52, 27, 25); ctx.fill();
+      ctx.fillStyle = shade;
+      ellipse(ctx, 50, 63, 17, 12); ctx.fill();
+      ctx.fillStyle = skin;
+      ellipse(ctx, 50, 60, 15, 10); ctx.fill();
+    }
+
+    if (key === 'casey') {
+      ctx.fillStyle = '#241d18';
+      ctx.beginPath();
+      ctx.moveTo(20, 44);
+      ctx.bezierCurveTo(20, 20, 60, 12, 78, 28);
+      ctx.bezierCurveTo(66, 26, 46, 28, 34, 44);
+      ctx.closePath(); ctx.fill();
+      ctx.fillRect(23, 46, 4, 14); ctx.fillRect(73, 46, 4, 14);
+    }
+    if (key === 'karai') {
+      ctx.fillStyle = '#171310';
+      ctx.beginPath();
+      ctx.moveTo(24, 46);
+      ctx.bezierCurveTo(23, 19, 58, 12, 78, 29);
+      ctx.bezierCurveTo(67, 27, 54, 30, 45, 40);
+      ctx.bezierCurveTo(40, 45, 33, 47, 24, 46);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(40, 21);
+      ctx.quadraticCurveTo(47, 30, 44, 43);
+      ctx.stroke();
+    }
+    if (key === 'april') {
+      ctx.fillStyle = '#c94d22';
+      ctx.beginPath();
+      ctx.moveTo(26, 44);
+      ctx.bezierCurveTo(28, 22, 62, 16, 76, 34);
+      ctx.bezierCurveTo(64, 30, 48, 30, 40, 44);
+      ctx.closePath(); ctx.fill();
+    }
+
+    // eyes
+    var eyeY = rat ? 48 : 49;
+    var eyeDX = rat ? 10 : 9.5;
+    var open = blink ? 0.16 : 1;
+    function eye(x) {
+      ctx.fillStyle = '#f4fff8';
+      ellipse(ctx, x, eyeY, 6.2, 4.6 * open); ctx.fill();
+      if (!blink) {
+        ctx.fillStyle = '#10231a';
+        ellipse(ctx, x + 0.8, eyeY + 0.4, 2.5, 3.1); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.85)';
+        ellipse(ctx, x + 1.6, eyeY - 1.0, 0.9, 0.9); ctx.fill();
+      }
+    }
+    eye(50 - eyeDX); eye(50 + eyeDX);
+
+    // brows
+    ctx.strokeStyle = human ? (key === 'april' ? '#8c3a1c' : '#2a211b') : (rat ? '#6f6a64' : shade);
+    ctx.lineWidth = 1.7; ctx.lineCap = 'round';
+    if (key === 'raph' || rat || key === 'karai') {
+      ctx.beginPath(); ctx.moveTo(36, 42); ctx.lineTo(46, 44); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(64, 42); ctx.lineTo(54, 44); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.moveTo(37, 42); ctx.lineTo(45, 41); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(63, 42); ctx.lineTo(55, 41); ctx.stroke();
+    }
+
+    // mask (turtles only)
+    if (!human && !rat) {
+      ctx.fillStyle = c.mask;
+      roundRect(ctx, 31, 42.5, 38, 12, 5); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(31, 47);
+      ctx.bezierCurveTo(20, 46, 14, 54, 8, 50);
+      ctx.bezierCurveTo(14, 58, 22, 58, 31, 53);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(31, 51);
+      ctx.bezierCurveTo(21, 54, 17, 63, 10, 62);
+      ctx.bezierCurveTo(18, 67, 25, 62, 31, 56);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#f4fff8';
+      ellipse(ctx, 50 - eyeDX, eyeY, 6.2, 4.6 * open); ctx.fill();
+      ellipse(ctx, 50 + eyeDX, eyeY, 6.2, 4.6 * open); ctx.fill();
+      if (!blink) {
+        ctx.fillStyle = '#10231a';
+        ellipse(ctx, 50 - eyeDX + 0.8, eyeY + 0.4, 2.5, 3.1); ctx.fill();
+        ellipse(ctx, 50 + eyeDX + 0.8, eyeY + 0.4, 2.5, 3.1); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.85)';
+        ellipse(ctx, 50 - eyeDX + 1.6, eyeY - 1, 0.9, 0.9); ctx.fill();
+        ellipse(ctx, 50 + eyeDX + 1.6, eyeY - 1, 0.9, 0.9); ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(31, 44); ctx.lineTo(31, 53); ctx.stroke();
+    }
+
+    // nose
+    if (rat) {
+      ctx.fillStyle = '#c98f92';
+      ellipse(ctx, 50, 62, 4, 3); ctx.fill();
+      ctx.fillStyle = '#7a4f52';
+      ellipse(ctx, 48.6, 61.6, 1, 1.2); ctx.fill();
+      ellipse(ctx, 51.4, 61.6, 1, 1.2); ctx.fill();
+      ctx.strokeStyle = 'rgba(230,230,230,.55)'; ctx.lineWidth = 0.7;
+      [-1, 1].forEach(function (s) {
+        [0, 3, 6].forEach(function (d) {
+          ctx.beginPath();
+          ctx.moveTo(50 + s * 4, 62 + d * 0.4);
+          ctx.quadraticCurveTo(50 + s * 14, 60 + d, 50 + s * 22, 58 + d * 1.4);
+          ctx.stroke();
+        });
+      });
+      ctx.fillStyle = 'rgba(220,216,210,.75)';
+      ctx.beginPath();
+      ctx.moveTo(38, 70);
+      ctx.quadraticCurveTo(50, 92, 62, 70);
+      ctx.quadraticCurveTo(50, 78, 38, 70);
+      ctx.closePath(); ctx.fill();
+    } else if (human) {
+      ctx.strokeStyle = shade; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(50, 56); ctx.lineTo(48.6, 62); ctx.stroke();
+    } else {
+      ctx.fillStyle = 'rgba(20,40,20,.55)';
+      ellipse(ctx, 47, 59, 1.1, 0.9); ctx.fill();
+      ellipse(ctx, 53, 59, 1.1, 0.9); ctx.fill();
+    }
+
+    // mouth
+    var m = Math.max(0, Math.min(1, mouth));
+    ctx.fillStyle = '#2a1418';
+    ctx.strokeStyle = '#2a1418';
+    if (human || rat) {
+      if (m > 0.06) {
+        ellipse(ctx, 50, 70, 7.5, 1.6 + m * 5.4); ctx.fill();
+        ctx.fillStyle = 'rgba(240,240,235,.85)';
+        ctx.fillRect(45, 68.6, 10, 1.2);
+      } else {
+        ctx.lineWidth = 1.3; ctx.lineCap = 'round';
+        ctx.beginPath();
+        if (key === 'casey') { ctx.moveTo(42, 69); ctx.quadraticCurveTo(50, 75, 58, 68); }
+        else if (key === 'karai') { ctx.moveTo(43, 70); ctx.quadraticCurveTo(50, 72, 57, 67.5); }
+        else { ctx.moveTo(43, 69); ctx.quadraticCurveTo(50, 73.5, 57, 69); }
+        ctx.stroke();
+      }
+    } else {
+      if (m > 0.06) {
+        ellipse(ctx, 50, 70, 8, 1.4 + m * 5); ctx.fill();
+        ctx.fillStyle = 'rgba(240,240,235,.8)';
+        ctx.fillRect(44.5, 68.4, 11, 1.1);
+      } else {
+        ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+        ctx.beginPath();
+        if (key === 'mikey') { ctx.moveTo(42, 68.5); ctx.quadraticCurveTo(50, 75, 58, 68.5); }
+        else if (key === 'raph') { ctx.moveTo(43, 71); ctx.quadraticCurveTo(50, 67.5, 57, 71); }
+        else { ctx.moveTo(44, 69.5); ctx.quadraticCurveTo(50, 72.5, 56, 69.5); }
+        ctx.stroke();
+      }
+    }
+
+    if (key === 'donnie') {
+      ctx.fillStyle = '#f4fff8';
+      ctx.fillRect(49.2, 68.6, 1.6, 2.6);
+      ctx.strokeStyle = '#3a2b5c'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(32, 35); ctx.quadraticCurveTo(50, 28, 68, 35); ctx.stroke();
+      ctx.fillStyle = 'rgba(185,139,255,.75)';
+      ellipse(ctx, 38, 34, 4, 3.4); ctx.fill();
+      ellipse(ctx, 62, 34, 4, 3.4); ctx.fill();
+    }
+    if (key === 'mikey') {
+      ctx.fillStyle = 'rgba(60,90,40,.55)';
+      [[38, 58], [42, 61], [58, 61], [62, 58]].forEach(function (p) {
+        ellipse(ctx, p[0], p[1], 0.9, 0.9); ctx.fill();
+      });
+    }
+    if (key === 'raph') {
+      ctx.strokeStyle = 'rgba(90,120,70,.9)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(62, 40); ctx.lineTo(66, 47); ctx.stroke();
+    }
+    if (key === 'casey') {
+      ctx.fillStyle = 'rgba(235,235,225,.7)';
+      ctx.save(); ctx.translate(64, 62); ctx.rotate(-0.3);
+      ctx.fillRect(-4, -1.4, 8, 2.8); ctx.restore();
+    }
+    if (key === 'karai') {
+      ctx.strokeStyle = 'rgba(20,16,14,.85)'; ctx.lineWidth = 1.1; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(35.6, 45.4); ctx.lineTo(46.4, 44.2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(64.4, 45.4); ctx.lineTo(53.6, 44.2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(150,90,80,.75)'; ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(61, 55); ctx.lineTo(63.5, 62); ctx.stroke();
+      ctx.fillStyle = '#b02a3c';
+      ctx.beginPath();
+      ctx.moveTo(26, 96); ctx.quadraticCurveTo(50, 82, 74, 96);
+      ctx.quadraticCurveTo(50, 90, 26, 96);
+      ctx.closePath(); ctx.fill();
+      ctx.save(); ctx.translate(80, 86); ctx.rotate(-0.5);
+      ctx.fillStyle = '#2a2a2e'; ctx.fillRect(-2, -14, 4, 20);
+      ctx.fillStyle = '#c9a227'; ctx.fillRect(-4, -2, 8, 2.4);
+      ctx.restore();
+    }
+    if (key === 'april') {
+      ctx.fillStyle = '#e8d27a';
+      ctx.beginPath(); ctx.moveTo(30, 96); ctx.lineTo(38, 84); ctx.lineTo(44, 92); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(70, 96); ctx.lineTo(62, 84); ctx.lineTo(56, 92); ctx.closePath(); ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  /* ================= TOAST / BADGES / HOME ================= */
+  var toastTimer = null;
+  function toast(msg) {
+    if (!dom.toast) return;
+    dom.toast.textContent = msg;
+    dom.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { dom.toast.classList.remove('show'); }, 2300);
+  }
+
+  function rankFor(pts) {
+    var r = RANKS[0];
+    for (var i = 0; i < RANKS.length; i++) if (pts >= RANKS[i].at) r = RANKS[i];
+    return r;
+  }
+  function nextRank(pts) {
+    for (var i = 0; i < RANKS.length; i++) if (pts < RANKS[i].at) return RANKS[i];
+    return null;
+  }
+
+  function totalUnread() {
+    var n = 0;
+    Object.keys(state.unread).forEach(function (k) { n += state.unread[k] || 0; });
+    return n;
+  }
+
+  function updateBadges() {
+    var un = totalUnread();
+    if (dom.badgeMsg) { dom.badgeMsg.textContent = un > 9 ? '9+' : String(un); dom.badgeMsg.classList.toggle('zero', un === 0); }
+    if (dom.badgePhone) { dom.badgePhone.textContent = state.recents.filter(function (r) { return r.dir === 'missed' && !r.seen; }).length; dom.badgePhone.classList.toggle('zero', !state.recents.some(function (r) { return r.dir === 'missed' && !r.seen; })); }
+  }
+
+  function updateHome() {
+    var pts = state.points;
+    if (dom.wPts) dom.wPts.textContent = String(pts);
+    if (dom.wRank) dom.wRank.textContent = rankFor(pts).name;
+    if (dom.wMissed) dom.wMissed.textContent = String(state.recents.filter(function (r) { return r.dir === 'missed' && !r.seen; }).length);
+    if (dom.wUnread) dom.wUnread.textContent = String(totalUnread());
+    if (dom.arcBest) dom.arcBest.textContent = 'Best ' + state.best;
+  }
+
+  function updateClock() {
+    var d = new Date();
+    var hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    if (dom.stTime) dom.stTime.textContent = hm;
+    if (dom.heroClock) dom.heroClock.textContent = hm;
+    var days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    var mons = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    if (dom.heroDate) dom.heroDate.textContent = days[d.getDay()] + ' \u00B7 ' + mons[d.getMonth()] + ' ' + d.getDate() + ' \u00B7 ' + d.getFullYear();
+    if (dom.camStamp) dom.camStamp.textContent = hm + ':' + pad2(d.getSeconds());
+  }
+
+  /* ================= MISSIONS ================= */
+  function completeMission(id) {
+    if (state.missions[id]) return;
+    var m = null;
+    for (var i = 0; i < MISSIONS.length; i++) if (MISSIONS[i].id === id) m = MISSIONS[i];
+    if (!m) return;
+    state.missions[id] = true;
+    state.points += m.pts;
+    save();
+    Audio.chime();
+    toast('+' + m.pts + ' shell points \u00B7 ' + m.title);
+    renderMissions();
+    updateHome();
+    updateBadges();
+  }
+
+  function renderMissions() {
+    if (!dom.missionList) return;
+    var pts = state.points, rk = rankFor(pts), nx = nextRank(pts);
+    dom.missionPts.textContent = String(pts);
+    dom.missionRank.textContent = rk.name;
+    var pct = nx ? Math.round(((pts - rk.at) / (nx.at - rk.at)) * 100) : 100;
+    dom.missionBar.style.width = Math.max(0, Math.min(100, pct)) + '%';
+    dom.missionNext.textContent = nx ? (nx.at - pts) + ' pts to ' + nx.name : 'Top rank reached \u00B7 ' + rk.name;
+    dom.missionList.innerHTML = '';
+    MISSIONS.forEach(function (m) {
+      var done = !!state.missions[m.id];
+      var row = el('div', 'mission' + (done ? ' done' : ''));
+      row.appendChild(el('div', 'mcheck', done ? '\u2713' : ''));
+      var main = el('div', 'mmain');
+      main.appendChild(el('b', '', m.title));
+      main.appendChild(el('small', '', m.desc));
+      row.appendChild(main);
+      row.appendChild(el('span', 'mpts', '+' + m.pts));
+      dom.missionList.appendChild(row);
+    });
+  }
+
+  /* ================= VIEWS ================= */
+  var currentView = 'home';
+
+  var VIEW_ENTER = {};
+  var VIEW_LEAVE = {};
+
+  function setView(name) {
+    if (!name) name = 'home';
+    if (currentView && VIEW_LEAVE[currentView]) { try { VIEW_LEAVE[currentView](); } catch (e) {} }
+    currentView = name;
+    $$('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + name); });
+    if (name === 'home') updateHome();
+    if (name === 'phone') { renderRecents(); renderContacts(); }
+    if (name === 'messages') showThreads();
+    if (name === 'gallery') renderGallery();
+    if (name === 'missions') renderMissions();
+    if (name === 'pizza') { renderPizza(); if (state.lastOrder && state.lastOrder.viewing) { clearInterval(pizzaTimer); pizzaTimer = setInterval(function () { if (currentView === 'pizza' && state.lastOrder && state.lastOrder.viewing) renderOrderTracking(); }, 1000); } }
+    if (name === 'settings') syncSettings();
+    if (name === 'tracker') { renderChips(); startMapLoop(); }
+    if (name === 'cam') startCamLoop();
+    if (name === 'shellraiser') startVanLoop();
+    if (name === 'mutagen') startMutLoop();
+    if (name === 'arcade') drawArcadeIdle();
+    if (name === 'terminal') { setTimeout(function () { if (dom.termInput) dom.termInput.focus(); }, 80); }
+    if (VIEW_ENTER[name]) { try { VIEW_ENTER[name](); } catch (e) {} }
+  }
+
+  /* ================= PHONE ================= */
+  var dialDigits = '0101';
+
+  function renderDialHint() {
+    if (EXT[dialDigits]) {
+      dom.dialHint.textContent = '\u2192 ' + CHARS[EXT[dialDigits]].name + ' \u00B7 ext ' + dialDigits;
+    } else if (!dialDigits) {
+      dom.dialHint.textContent = 'Enter an extension \u00B7 0101 Leo \u00B7 0103 Donnie \u00B7 0104 Mikey';
+    } else {
+      dom.dialHint.textContent = 'Speed dial: 0101 Leo \u00B7 0103 Donnie \u00B7 0104 Mikey \u00B7 0108 Karai';
+    }
+    dom.dialNum.textContent = dialDigits || '\u00A0';
+  }
+
+  function dialKey(k) {
+    if (dialDigits.length >= 8) return;
+    dialDigits += k;
+    renderDialHint();
+    Audio.dtmf(k);
+    haptic(10);
+  }
+
+  function dialBackspace() {
+    dialDigits = dialDigits.slice(0, -1);
+    renderDialHint();
+    Audio.blip(700, 0.04);
+  }
+
+  function renderContacts() {
+    if (!dom.contactsList) return;
+    dom.contactsList.innerHTML = '';
+    ORDER.forEach(function (key) {
+      var c = CHARS[key];
+      var row = el('div', 'rowitem');
+      var av = el('div', 'avatar', c.short.charAt(0));
+      av.style.background = 'linear-gradient(160deg,' + c.color + ',#ffffff22)';
+      av.style.setProperty('--dot', c.dot);
+      row.appendChild(av);
+      var main = el('div', 'rowmain');
+      main.appendChild(el('b', '', c.name));
+      main.appendChild(el('small', '', c.role + ' \u00B7 ext ' + c.ext));
+      row.appendChild(main);
+      var bv = el('button', 'callmini', '\u{1F4DE}');
+      bv.type = 'button'; bv.title = 'Voice call';
+      bv.addEventListener('click', function (ev) { ev.stopPropagation(); startCall(key, false); });
+      var bc = el('button', 'callmini vid', '\u{1F4F9}');
+      bc.type = 'button'; bc.title = 'Video call';
+      bc.addEventListener('click', function (ev) { ev.stopPropagation(); startCall(key, true); });
+      row.appendChild(bv); row.appendChild(bc);
+      row.addEventListener('click', function () { startCall(key, false); });
+      dom.contactsList.appendChild(row);
+    });
+  }
+
+  function renderRecents() {
+    if (!dom.recentsList) return;
+    dom.recentsList.innerHTML = '';
+    if (!state.recents.length) {
+      var e = el('div', 'empty', 'No calls yet.<br>Open Contacts or dial 0101 for Leo.');
+      dom.recentsList.appendChild(e);
+      return;
+    }
+    state.recents.forEach(function (r) {
+      var c = CHARS[r.key]; if (!c) return;
+      var row = el('div', 'rowitem');
+      var av = el('div', 'avatar', c.short.charAt(0));
+      av.style.background = 'linear-gradient(160deg,' + c.color + ',#ffffff22)';
+      av.style.setProperty('--dot', r.dir === 'missed' ? '#ff5a5a' : c.dot);
+      row.appendChild(av);
+      var main = el('div', 'rowmain');
+      main.appendChild(el('b', '', c.name + (r.dir === 'missed' ? ' \u00B7 missed' : '')));
+      main.appendChild(el('small', '', (r.dir === 'out' ? 'Outgoing ' : r.dir === 'missed' ? 'Missed ' : 'Incoming ') + (r.type === 'video' ? 'video call' : 'voice call') + (r.dur ? ' \u00B7 ' + fmtDur(r.dur) : '')));
+      row.appendChild(main);
+      row.appendChild(el('div', 'rowside', stamp(r.ts)));
+      var mini = el('button', 'callmini' + (r.type === 'video' ? ' vid' : ''), r.type === 'video' ? '\u{1F4F9}' : '\u{1F4DE}');
+      mini.type = 'button';
+      mini.addEventListener('click', function (ev) { ev.stopPropagation(); startCall(r.key, r.type === 'video'); });
+      row.appendChild(mini);
+      row.addEventListener('click', function () {
+        r.seen = true; save(); updateBadges(); updateHome();
+        startCall(r.key, r.type === 'video');
+      });
+      dom.recentsList.appendChild(row);
+    });
+  }
+
+  function addRecent(key, type, dir, dur) {
+    state.recents.unshift({ key: key, type: type, dir: dir, dur: dur || 0, ts: Date.now(), seen: dir !== 'missed' });
+    state.recents = state.recents.slice(0, 30);
+    save();
+    updateBadges(); updateHome(); renderRecents();
+  }
+
+  function fmtDur(ms) {
+    var s = Math.max(0, Math.round(ms / 1000));
+    return pad2(Math.floor(s / 60)) + ':' + pad2(s % 60);
+  }
+
+  /* ================= CALLS (voice + video chat) ================= */
+  var call = {
+    active: false, connected: false, incoming: false, key: null, video: false, muted: false, camOn: false,
+    t0: 0, timer: null, dialTimer: null, raf: 0, selfStream: null, micStream: null,
+    micAnalyser: null, micBuf: null, lastHear: 0, lastLine: '', speakWords: [], lastVoiceAt: 0
+  };
+  var incoming = { active: false, key: null, video: true, rings: 0, timer: null, timeout: null };
+
+  function setCaptionWords(text) {
+    if (!dom.callCaption) return;
+    dom.callCaption.innerHTML = '';
+    call.speakWords = [];
+    text.split(/\s+/).forEach(function (w, i) {
+      var s = el('span', '', w + ' ');
+      dom.callCaption.appendChild(s);
+      call.speakWords.push(s);
+    });
+  }
+  function highlightWord(i) {
+    call.speakWords.forEach(function (s, j) { s.classList.toggle('on', j === i); });
+  }
+
+  function speakLine(text, key) {
+    setCaptionWords(text);
+    call.lastVoiceAt = Date.now();
+    if (dom.callStatus) dom.callStatus.textContent = 'T-LINK SECURE \u00B7 SPEAKING';
+    Audio.speak(text, key, highlightWord, function () {
+      call.speakWords.forEach(function (s) { s.classList.remove('on'); });
+      if (call.active && call.connected) dom.callStatus.textContent = 'T-LINK SECURE \u00B7 ' + (call.video ? 'VIDEO HD' : 'VOICE HD');
+    });
+  }
+
+  function startCall(key, video, incomingAnswered) {
+    if (!CHARS[key] || call.active) return;
+    if (incoming.active) hideIncoming();
+    Audio.unlock();
+    call.active = true; call.connected = false; call.incoming = !!incomingAnswered; call.key = key; call.video = !!video;
+    call.muted = false; call.camOn = false; call.lastLine = ''; call.lastHear = 0;
+    dom.callName.textContent = CHARS[key].name;
+    dom.callTimer.textContent = '00:00';
+    dom.callKind.textContent = call.video ? 'VIDEO CALL' : 'VOICE CALL';
+    dom.callQuality.textContent = call.video ? 'T-LINK HD' : 'T-LINK VOICE';
+    dom.btnMute.setAttribute('aria-pressed', 'false');
+    dom.muteLbl.textContent = 'Mic';
+    dom.btnCam.setAttribute('aria-pressed', 'false');
+    dom.camLbl.textContent = call.video ? 'Cam' : 'Video';
+    dom.selfCam.style.display = call.video ? '' : 'none';
+    dom.selfCam.classList.remove('live');
+    dom.selfCamNote.innerHTML = 'SELF CAM<br>OFF';
+    dom.micMeter.classList.remove('on');
+    dom.callOverlay.classList.add('show');
+    dom.callOverlay.setAttribute('aria-hidden', 'false');
+    setCaptionWords(incomingAnswered ? 'Connecting T-Link...' : 'Calling ' + CHARS[key].name + ' on the T-Phone...');
+    dom.callStatus.textContent = incomingAnswered ? 'T-LINK: CONNECTING' : 'T-LINK: DIALING \u00B7 EXT ' + CHARS[key].ext;
+    startCallLoop();
+
+    if (incomingAnswered) {
+      call.dialTimer = setTimeout(function () { connectCall(); }, 180);
+    } else {
+      Audio.dial();
+      call.dialTimer = setTimeout(function () {
+        if (call.active && call.key === key) {
+          Audio.dial();
+          call.dialTimer = setTimeout(function () { if (call.active && call.key === key) connectCall(); }, 380);
+        }
+      }, 500);
+    }
+  }
+
+  function connectCall() {
+    if (!call.active) return;
+    call.connected = true;
+    call.t0 = Date.now();
+    clearInterval(call.timer);
+    call.timer = setInterval(function () {
+      if (!call.connected) return;
+      dom.callTimer.textContent = fmtDur(Date.now() - call.t0);
+    }, 500);
+    dom.callStatus.textContent = 'T-LINK SECURE \u00B7 ' + (call.video ? 'VIDEO HD' : 'VOICE HD');
+    Audio.blip(1180, 0.06);
+    completeMission('call');
+    addRecent(call.key, call.video ? 'video' : 'voice', call.incoming ? 'in' : 'out', 0);
+    // auto-arm mic (voice chat) and self cam on video calls
+    startMic();
+    if (call.video) startSelfCam();
+    var greet = pick(CHARS[call.key].greet);
+    call.lastLine = greet;
+    speakLine(greet, call.key);
+  }
+
+  function startMic() {
+    if (call.micStream) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      dom.callStatus.textContent = 'MIC UNAVAILABLE \u00B7 TAP TALK TO CHAT';
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      if (!call.active) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      call.micStream = stream;
+      var ctx = Audio.ensure();
+      if (ctx) {
+        try {
+          var src = ctx.createMediaStreamSource(stream);
+          var an = ctx.createAnalyser();
+          an.fftSize = 512;
+          src.connect(an);
+          call.micAnalyser = an;
+          call.micBuf = new Uint8Array(an.fftSize);
+        } catch (e) {}
+      }
+      if (call.muted) stream.getAudioTracks().forEach(function (t) { t.enabled = false; });
+    }).catch(function () {
+      dom.callStatus.textContent = 'MIC BLOCKED \u00B7 TAP TALK TO CHAT';
+    });
+  }
+
+  function startSelfCam() {
+    if (call.selfStream) { dom.selfCam.classList.add('live'); call.camOn = true; return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      dom.selfCamNote.innerHTML = 'NO CAM<br>ACCESS';
+      return;
+    }
+    dom.selfCam.style.display = '';
+    dom.selfCamNote.innerHTML = 'OPENING<br>CAM...';
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false }).then(function (stream) {
+      if (!call.active) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      call.selfStream = stream;
+      call.camOn = true;
+      dom.selfVideo.srcObject = stream;
+      dom.selfVideo.play().catch(function () {});
+      dom.selfCam.classList.add('live');
+    }).catch(function () {
+      call.camOn = false;
+      dom.selfCamNote.innerHTML = 'NO CAM<br>ACCESS';
+    });
+  }
+
+  function stopSelfCam(keepStream) {
+    dom.selfCam.classList.remove('live');
+    dom.selfCamNote.innerHTML = 'SELF CAM<br>OFF';
+    if (!keepStream && call.selfStream) {
+      call.selfStream.getTracks().forEach(function (t) { t.stop(); });
+      call.selfStream = null;
+      dom.selfVideo.srcObject = null;
+    }
+    call.camOn = false;
+  }
+
+  function stopMic() {
+    if (call.micStream) {
+      call.micStream.getTracks().forEach(function (t) { t.stop(); });
+      call.micStream = null;
+    }
+    call.micAnalyser = null;
+    dom.micMeter.classList.remove('on');
+  }
+
+  function toggleMute() {
+    if (!call.active) return;
+    call.muted = !call.muted;
+    if (call.micStream) call.micStream.getAudioTracks().forEach(function (t) { t.enabled = !call.muted; });
+    dom.btnMute.setAttribute('aria-pressed', call.muted ? 'true' : 'false');
+    dom.muteLbl.textContent = call.muted ? 'Muted' : 'Mic';
+    if (!call.micStream && !call.muted) startMic();
+    haptic(10);
+  }
+
+  function toggleCam() {
+    if (!call.active) return;
+    if (!call.video) {
+      call.video = true;
+      dom.callKind.textContent = 'VIDEO CALL';
+      dom.callQuality.textContent = 'T-LINK HD';
+      dom.camLbl.textContent = 'Cam';
+      dom.btnCam.setAttribute('aria-pressed', 'true');
+      startSelfCam();
+      toast('Video chat on');
+      return;
+    }
+    if (call.camOn) {
+      stopSelfCam(false);
+      dom.btnCam.setAttribute('aria-pressed', 'false');
+      toast('Self cam off');
+    } else {
+      dom.btnCam.setAttribute('aria-pressed', 'true');
+      startSelfCam();
+    }
+  }
+
+  function talk() {
+    if (!call.active || !call.connected) return;
+    var c = CHARS[call.key];
+    var line = pickOther(c.lines, call.lastLine);
+    call.lastLine = line;
+    speakLine(line, call.key);
+  }
+
+  function readMic() {
+    if (!call.micAnalyser || !call.micBuf) return 0;
+    try {
+      call.micAnalyser.getByteTimeDomainData(call.micBuf);
+      var sum = 0;
+      for (var i = 0; i < call.micBuf.length; i++) { var v = (call.micBuf[i] - 128) / 128; sum += v * v; }
+      return Math.sqrt(sum / call.micBuf.length);
+    } catch (e) { return 0; }
+  }
+
+  function endCall(silent) {
+    if (!call.active) return;
+    var dur = call.connected ? Date.now() - call.t0 : 0;
+    var key = call.key, type = call.video ? 'video' : 'voice', wasConnected = call.connected;
+    clearTimeout(call.dialTimer); clearInterval(call.timer);
+    Audio.stopSpeech();
+    stopMic();
+    stopSelfCam(false);
+    dom.callOverlay.classList.remove('show');
+    dom.callOverlay.setAttribute('aria-hidden', 'true');
+    cancelAnimationFrame(call.raf);
+    call.active = false; call.connected = false;
+    if (wasConnected) {
+      // update the recent entry with real duration
+      var rec = state.recents[0];
+      if (rec && rec.key === key && rec.dir !== 'missed') { rec.dur = dur; save(); renderRecents(); }
+      if (!silent) toast('Call ended \u00B7 ' + fmtDur(dur));
+    }
+    if (VIEW_ENTER[currentView]) { /* keep view state */ }
+  }
+
+  function startCallLoop() {
+    var canvas = dom.callCanvas;
+    var ctx = canvas.getContext('2d');
+    function frame(ts) {
+      if (!call.active) return;
+      var t = ts || performance.now();
+      var blink = (t % 3600) < 130;
+      var mouth = Audio.speaking ? Audio.mouth : (call.connected ? 0.02 : 0.0);
+      drawFace(ctx, call.key, t, mouth, blink);
+      // mic meter + voice activity
+      var lvl = call.micStream ? readMic() : 0;
+      var bars = dom.micMeter.children;
+      for (var i = 0; i < bars.length; i++) {
+        var h = 4 + Math.max(0, lvl * 140) * (0.5 + 0.5 * Math.sin(t / 90 + i * 0.7));
+        bars[i].style.height = Math.min(22, h) + 'px';
+      }
+      dom.micMeter.classList.toggle('on', lvl > 0.02 && !call.muted);
+      if (call.connected && call.micStream && !call.muted && !Audio.speaking && lvl > 0.07 && Date.now() - call.lastHear > 3200 && Date.now() - call.lastVoiceAt > 1800) {
+        call.lastHear = Date.now();
+        var line = pickOther(HEAR_YOU[call.key] || HEAR_YOU.leo, call.lastLine);
+        call.lastLine = line;
+        speakLine(line, call.key);
+      }
+      call.raf = requestAnimationFrame(frame);
+    }
+    cancelAnimationFrame(call.raf);
+    call.raf = requestAnimationFrame(frame);
+  }
+
+  /* ---------- incoming ---------- */
+  function simulateIncoming(key, video) {
+    if (call.active || incoming.active) return;
+    key = key || pick(ORDER);
+    if (!CHARS[key]) key = 'leo';
+    Audio.unlock();
+    incoming.active = true; incoming.key = key; incoming.video = video !== false; incoming.rings = 0;
+    var c = CHARS[key];
+    dom.incAvatar.textContent = c.short.charAt(0);
+    dom.incAvatar.style.background = 'linear-gradient(160deg,' + c.color + ', #ffffff33)';
+    dom.incName.textContent = c.name;
+    dom.incKind.textContent = incoming.video ? 'Incoming T-Video Call' : 'Incoming T-Voice Call';
+    dom.incSub.textContent = 'T-Phone \u00B7 ext ' + c.ext + ' \u00B7 ' + (incoming.video ? 'video chat' : 'voice chat');
+    dom.incomingOverlay.classList.add('show');
+    dom.incomingOverlay.setAttribute('aria-hidden', 'false');
+    function ringOnce() {
+      if (!incoming.active) return;
+      Audio.ringBurst();
+      if (state.settings.haptics && navigator.vibrate) { try { navigator.vibrate([220, 120, 220]); } catch (e) {} }
+      incoming.rings++;
+      if (incoming.rings < 3) {
+        incoming.timer = setTimeout(ringOnce, 1700);
+      } else {
+        incoming.timeout = setTimeout(function () {
+          if (!incoming.active) return;
+          var k = incoming.key, v = incoming.video;
+          hideIncoming();
+          addRecent(k, v ? 'video' : 'voice', 'missed', 0);
+          toast('Missed ' + (v ? 'video' : 'voice') + ' call from ' + CHARS[k].short);
+          Audio.error();
+        }, 1500);
+      }
+    }
+    ringOnce();
+  }
+
+  function hideIncoming() {
+    incoming.active = false;
+    clearTimeout(incoming.timer); clearTimeout(incoming.timeout);
+    dom.incomingOverlay.classList.remove('show');
+    dom.incomingOverlay.setAttribute('aria-hidden', 'true');
+  }
+
+  function answerIncoming() {
+    if (!incoming.active) return;
+    var k = incoming.key, v = incoming.video;
+    hideIncoming();
+    startCall(k, v, true);
+  }
+  function declineIncoming() {
+    if (!incoming.active) return;
+    var k = incoming.key, v = incoming.video;
+    hideIncoming();
+    addRecent(k, v ? 'video' : 'voice', 'in', 0);
+    toast('Declined call from ' + CHARS[k].short);
+    Audio.blip(300, 0.1);
+  }
+
+  /* ================= MESSAGES ================= */
+  var chatKey = null;
+
+  function showThreads() {
+    chatKey = null;
+    dom.msgHeadList.classList.remove('hidden');
+    dom.msgHeadChat.classList.add('hidden');
+    dom.msgThreadsWrap.classList.remove('hidden');
+    dom.msgChatWrap.classList.add('hidden');
+    renderThreads();
+  }
+
+  function renderThreads() {
+    if (!dom.msgThreads) return;
+    dom.msgThreads.innerHTML = '';
+    var keys = Object.keys(state.threads).filter(function (k) { return CHARS[k]; });
+    keys.sort(function (a, b) {
+      var ta = state.threads[a].length ? state.threads[a][state.threads[a].length - 1].ts : 0;
+      var tb = state.threads[b].length ? state.threads[b][state.threads[b].length - 1].ts : 0;
+      return tb - ta;
+    });
+    if (!keys.length) { dom.msgThreads.appendChild(el('div', 'empty', 'No messages yet.<br>Open a contact in Phone to start a thread.')); return; }
+    keys.forEach(function (key) {
+      var c = CHARS[key], th = state.threads[key];
+      var last = th[th.length - 1];
+      var row = el('div', 'rowitem');
+      var av = el('div', 'avatar', c.short.charAt(0));
+      av.style.background = 'linear-gradient(160deg,' + c.color + ',#ffffff22)';
+      av.style.setProperty('--dot', c.dot);
+      row.appendChild(av);
+      var main = el('div', 'rowmain');
+      main.appendChild(el('b', '', c.name));
+      main.appendChild(el('small', '', (last ? (last.from === 'me' ? 'You: ' : '') + last.text : 'Say hi')));
+      row.appendChild(main);
+      var side = el('div', 'rowside');
+      side.appendChild(el('span', '', last ? stamp(last.ts) : ''));
+      var un = state.unread[key] || 0;
+      if (un > 0) side.appendChild(el('span', 'unreaddot', String(un)));
+      row.appendChild(side);
+      row.addEventListener('click', function () { openThread(key); });
+      dom.msgThreads.appendChild(row);
+    });
+  }
+
+  function openThread(key) {
+    if (!CHARS[key]) return;
+    chatKey = key;
+    state.unread[key] = 0;
+    if (!state.threads[key]) state.threads[key] = [];
+    save(); updateBadges(); updateHome();
+    dom.msgHeadList.classList.add('hidden');
+    dom.msgHeadChat.classList.remove('hidden');
+    dom.msgThreadsWrap.classList.add('hidden');
+    dom.msgChatWrap.classList.remove('hidden');
+    dom.msgChatName.textContent = CHARS[key].name;
+    dom.msgChatSub.textContent = CHARS[key].status === 'on' ? 'online \u00B7 T-SMS' : 'away \u00B7 T-SMS';
+    renderChat();
+    setTimeout(function () { if (dom.msgInput) dom.msgInput.focus(); }, 80);
+  }
+
+  function bubbleEl(msg) {
+    var b = el('div', 'bubble ' + (msg.from === 'me' ? 'me' : 'them'));
+    b.appendChild(document.createTextNode(msg.text));
+    b.appendChild(el('span', 'bt', stamp(msg.ts)));
+    return b;
+  }
+
+  function renderChat() {
+    if (!dom.msgLog || !chatKey) return;
+    dom.msgLog.innerHTML = '';
+    (state.threads[chatKey] || []).forEach(function (m) { dom.msgLog.appendChild(bubbleEl(m)); });
+    dom.msgLog.scrollTop = dom.msgLog.scrollHeight;
+  }
+
+  function msgReply(key, text) {
+    var t = (text || '').toLowerCase();
+    var set = MSG_REPLIES[key] || MSG_REPLIES.leo;
+    var bucket = 'default';
+    if (/\b(pizza|hungry|food|eat|slice|dinner|lunch)\b/.test(t)) bucket = 'pizza';
+    else if (/\b(foot|shredder|enemy|attack|trouble|help|emergency|kraang|villain)\b/.test(t)) bucket = 'foot';
+    else if (/\b(t-?phone|phone|tech|app|camera|donnie|video|call|tracker|wifi|signal)\b/.test(t)) bucket = 'tech';
+    else if (/\b(hi|hello|hey|yo|sup|what'?s up|morning|night)\b/.test(t)) bucket = 'greet';
+    var arr = set[bucket];
+    if (!arr || !arr.length) arr = set.default || CHARS[key].lines;
+    return pickOther(arr, '');
+  }
+
+  function sendMessage(key, text) {
+    text = (text || '').trim();
+    if (!text || !CHARS[key]) return;
+    if (!state.threads[key]) state.threads[key] = [];
+    state.threads[key].push({ from: 'me', text: text, ts: Date.now() });
+    save();
+    completeMission('text');
+    if (chatKey === key) { renderChat(); }
+    Audio.whoosh(); haptic(12);
+
+    var replyDelay = 900 + Math.random() * 900;
+    setTimeout(function () {
+      if (chatKey === key && currentView === 'messages') {
+        var typing = el('div', 'bubble them typing');
+        typing.innerHTML = '<span></span><span></span><span></span>';
+        dom.msgLog.appendChild(typing);
+        dom.msgLog.scrollTop = dom.msgLog.scrollHeight;
+      }
+    }, 420);
+
+    setTimeout(function () {
+      if (chatKey === key && currentView === 'messages') {
+        var t = dom.msgLog.querySelector('.bubble.typing');
+        if (t) t.remove();
+      }
+      var reply = msgReply(key, text);
+      state.threads[key].push({ from: 'them', text: reply, ts: Date.now() });
+      var chatOpen = (chatKey === key && currentView === 'messages');
+      if (!chatOpen) { state.unread[key] = (state.unread[key] || 0) + 1; }
+      save(); updateBadges(); updateHome();
+      if (chatOpen) {
+        renderChat();
+        var bubbles = dom.msgLog.querySelectorAll('.bubble.them');
+        var last = bubbles[bubbles.length - 1];
+        if (last) {
+          last.classList.add('playing');
+          var spans = [];
+          last.innerHTML = '';
+          reply.split(/\s+/).forEach(function (w, i) {
+            var s = el('span', '', w + ' ');
+            last.appendChild(s); spans.push(s);
+          });
+          last.appendChild(el('span', 'bt', stamp(Date.now())));
+          Audio.speak(reply, key, function (i) { spans.forEach(function (s, j) { s.style.color = j === i ? '#b8ff5a' : ''; }); }, function () {
+            spans.forEach(function (s) { s.style.color = ''; });
+            last.classList.remove('playing');
+          });
+        }
+      } else {
+        Audio.blip(980, 0.07);
+        toast('New message from ' + CHARS[key].short);
+      }
+    }, replyDelay);
+  }
+
+  /* ================= TRACKER ================= */
+  var tracker = { target: 'leo', tracing: false, traceStart: 0, sweepStart: 0, raf: 0, running: false, traceResult: '' };
+  var POI = [
+    { id: 'lair', x: 300, y: 350, icon: '\u{1F3E0}', label: 'LAIR' },
+    { id: 'c6', x: 440, y: 150, icon: '\u{1F4FA}', label: 'CH 6' },
+    { id: 'pizza', x: 180, y: 190, icon: '\u{1F355}', label: 'PIZZA-RAMA' },
+    { id: 'foot', x: 480, y: 430, icon: '\u{1F462}', label: 'FOOT DEN' },
+    { id: 'garage', x: 130, y: 440, icon: '\u{1F69A}', label: 'GARAGE' }
+  ];
+  var HOME_POS = {
+    leo: { x: 320, y: 320, r: 26, sp: 0.00042, ph: 0.4 },
+    raph: { x: 240, y: 270, r: 34, sp: 0.0005, ph: 1.7 },
+    donnie: { x: 290, y: 400, r: 22, sp: 0.00038, ph: 2.9 },
+    mikey: { x: 205, y: 230, r: 30, sp: 0.00055, ph: 4.1 },
+    splinter: { x: 300, y: 350, r: 12, sp: 0.0002, ph: 0.2 },
+    april: { x: 420, y: 165, r: 24, sp: 0.00046, ph: 3.3 },
+    casey: { x: 150, y: 410, r: 32, sp: 0.0006, ph: 5.0 },
+    karai: { x: 450, y: 330, r: 28, sp: 0.0004, ph: 2.2 }
+  };
+  function charPos(key, t) {
+    var h = HOME_POS[key] || HOME_POS.leo;
+    return { x: h.x + Math.sin(t * h.sp + h.ph) * h.r, y: h.y + Math.cos(t * h.sp * 1.3 + h.ph) * h.r * 0.8 };
+  }
+
+  function renderChips() {
+    if (!dom.trackerChips) return;
+    dom.trackerChips.innerHTML = '';
+    ORDER.forEach(function (key) {
+      var c = CHARS[key];
+      var b = el('button', 'chip' + (tracker.target === key ? ' active' : ''), c.short);
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        tracker.target = key;
+        tracker.traceResult = '';
+        renderChips();
+        dom.trackerReadout.textContent = 'TARGET SELECTED: ' + c.name.toUpperCase() + ' \u00B7 TAP TRACE.';
+        Audio.blip(900, 0.04);
+      });
+      dom.trackerChips.appendChild(b);
+    });
+  }
+
+  function runTrace() {
+    if (tracker.tracing) return;
+    tracker.tracing = true; tracker.traceStart = performance.now(); tracker.traceResult = '';
+    dom.btnTrace.disabled = true;
+    dom.trackerReadout.textContent = 'TRACING ' + CHARS[tracker.target].name.toUpperCase() + ' \u00B7 PINGING T-PHONE...';
+    Audio.blip(1300, 0.05);
+    setTimeout(function () {
+      if (!tracker.running) { tracker.tracing = false; dom.btnTrace.disabled = false; return; }
+      tracker.tracing = false;
+      dom.btnTrace.disabled = false;
+      var p = charPos(tracker.target, performance.now());
+      var lair = POI[0];
+      var dx = p.x - lair.x, dy = lair.y - p.y;
+      var dist = Math.sqrt(dx * dx + dy * dy) / 70;
+      var dir = Math.abs(dx) < 12 ? (dy > 0 ? 'N' : 'S') : (dy > 0 ? 'N' : 'S') + (dx > 0 ? 'E' : 'W');
+      var c = CHARS[tracker.target];
+      tracker.traceResult = c.name.toUpperCase() + ' \u00B7 ' + dist.toFixed(1) + ' mi ' + dir + ' \u00B7 ETA ' + Math.max(1, Math.round(dist * 2)) + ' min \u00B7 ext ' + c.ext;
+      dom.trackerReadout.textContent = 'TRACE LOCK: ' + tracker.traceResult;
+      Audio.chime();
+      completeMission('trace');
+    }, 1600);
+  }
+
+  function runSweep() {
+    tracker.sweepStart = performance.now();
+    dom.trackerReadout.textContent = 'SWEEPING BLOCK...';
+    Audio.blip(600, 0.06);
+    setTimeout(function () {
+      if (!tracker.running) return;
+      dom.trackerReadout.textContent = 'SWEEP: 8 T-PHONE signals \u00B7 2 Foot patrols \u00B7 1 pizza delivery inbound.';
+      Audio.blip(1200, 0.05);
+    }, 1400);
+  }
+
+  function drawMap(ts) {
+    if (!tracker.running) return;
+    var canvas = dom.mapCanvas, ctx = canvas.getContext('2d');
+    var W = canvas.width, H = canvas.height;
+    var t = ts || performance.now();
+    ctx.clearRect(0, 0, W, H);
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#081a12'); g.addColorStop(1, '#04100a');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    // river on the right
+    ctx.fillStyle = 'rgba(35,90,120,.35)';
+    ctx.beginPath();
+    ctx.moveTo(W, 0); ctx.lineTo(W - 70, 0);
+    ctx.bezierCurveTo(W - 120, H * 0.3, W - 40, H * 0.6, W - 110, H);
+    ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+
+    // city blocks
+    ctx.strokeStyle = 'rgba(126,255,178,.09)'; ctx.lineWidth = 1;
+    for (var x = 30; x < W; x += 62) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (var y = 26; y < H; y += 54) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(20,52,36,.5)';
+    for (var bx = 40; bx < W - 90; bx += 62) {
+      for (var by = 36; by < H - 20; by += 54) {
+        var seed = (bx * 7 + by * 13) % 11;
+        if (seed < 7) { ctx.fillRect(bx - 18, by - 16, 36, 30); }
+      }
+    }
+    // park
+    ctx.fillStyle = 'rgba(46,125,70,.35)';
+    roundRect(ctx, 250, 190, 110, 76, 10); ctx.fill();
+    ctx.fillStyle = 'rgba(184,255,90,.35)'; ctx.font = '9px monospace'; ctx.fillText('PARK', 292, 232);
+
+    // sewer routes from lair
+    ctx.setLineDash([4, 5]); ctx.strokeStyle = 'rgba(184,255,90,.22)'; ctx.lineWidth = 1.5;
+    POI.forEach(function (p) {
+      if (p.id === 'lair') return;
+      ctx.beginPath(); ctx.moveTo(300, 350); ctx.lineTo(p.x, p.y); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+
+    // POIs
+    POI.forEach(function (p) {
+      ctx.font = '20px serif'; ctx.textAlign = 'center'; ctx.fillText(p.icon, p.x, p.y + 4);
+      ctx.font = 'bold 8px monospace'; ctx.fillStyle = 'rgba(200,255,220,.7)'; ctx.fillText(p.label, p.x, p.y + 17);
+    });
+
+    // foot patrol pulses
+    var fp = (t % 2400) / 2400;
+    ctx.strokeStyle = 'rgba(255,90,90,' + (1 - fp) * 0.8 + ')'; ctx.lineWidth = 1.5;
+    ellipse(ctx, POI[3].x, POI[3].y, 18 + fp * 26, 18 + fp * 26); ctx.stroke();
+
+    // sweep ring
+    if (tracker.sweepStart) {
+      var sp = (t - tracker.sweepStart) / 1400;
+      if (sp < 1) {
+        ctx.strokeStyle = 'rgba(99,179,255,' + (1 - sp) * 0.8 + ')'; ctx.lineWidth = 2;
+        ellipse(ctx, 300, 350, 20 + sp * 340, 20 + sp * 340); ctx.stroke();
+      } else tracker.sweepStart = 0;
+    }
+
+    // trace lock animation
+    var lockPos = null;
+    if (tracker.tracing) {
+      lockPos = charPos(tracker.target, t);
+      var pr = (t - tracker.traceStart) / 1600;
+      ctx.strokeStyle = 'rgba(184,255,90,' + (0.9 - pr * 0.4) + ')'; ctx.lineWidth = 2;
+      ellipse(ctx, lockPos.x, lockPos.y, 34 - pr * 16, 34 - pr * 16); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(lockPos.x - 44, lockPos.y); ctx.lineTo(lockPos.x - 24, lockPos.y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(lockPos.x + 24, lockPos.y); ctx.lineTo(lockPos.x + 44, lockPos.y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(lockPos.x, lockPos.y - 44); ctx.lineTo(lockPos.x, lockPos.y - 24); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(lockPos.x, lockPos.y + 24); ctx.lineTo(lockPos.x, lockPos.y + 44); ctx.stroke();
+    }
+
+    // team blips
+    ORDER.forEach(function (key) {
+      var c = CHARS[key];
+      var p = charPos(key, t);
+      var sel = tracker.target === key;
+      if (sel) {
+        var pulse = (Math.sin(t / 240) + 1) / 2;
+        ctx.strokeStyle = 'rgba(184,255,90,' + (0.35 + pulse * 0.45) + ')'; ctx.lineWidth = 2;
+        ellipse(ctx, p.x, p.y, 15 + pulse * 6, 15 + pulse * 6); ctx.stroke();
+      }
+      ctx.fillStyle = c.color;
+      ellipse(ctx, p.x, p.y, sel ? 11 : 9, sel ? 11 : 9); ctx.fill();
+      ctx.strokeStyle = 'rgba(4,15,9,.9)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#06130b'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(c.short.charAt(0), p.x, p.y + 3);
+      if (sel || key === 'leo') {
+        ctx.fillStyle = 'rgba(233,255,241,.85)'; ctx.font = '8px monospace';
+        ctx.fillText(c.short.toUpperCase(), p.x, p.y - 14);
+      }
+    });
+
+    // compass + scale
+    ctx.fillStyle = 'rgba(184,255,90,.7)'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'left';
+    ctx.fillText('N', 16, 24);
+    ctx.beginPath(); ctx.moveTo(20, 30); ctx.lineTo(16, 42); ctx.lineTo(20, 38); ctx.lineTo(24, 42); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(200,255,220,.45)'; ctx.font = '8px monospace';
+    ctx.fillText('T-PHONE GPS \u00B7 NYC \u00B7 1 mi', 16, H - 12);
+    ctx.strokeStyle = 'rgba(200,255,220,.4)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(140, H - 16); ctx.lineTo(190, H - 16); ctx.stroke();
+
+    tracker.raf = requestAnimationFrame(drawMap);
+  }
+
+  function startMapLoop() {
+    if (tracker.running) return;
+    tracker.running = true;
+    tracker.raf = requestAnimationFrame(drawMap);
+  }
+  function stopMapLoop() {
+    tracker.running = false;
+    cancelAnimationFrame(tracker.raf);
+  }
+
+  /* ================= T-CAM ================= */
+  var cam = { stream: null, facing: 'user', filter: 'none', running: false, raf: 0, live: false, busy: false };
+
+  var CAM_FILTERS = {
+    none: 'none',
+    night: 'grayscale(1) brightness(1.5) contrast(1.4) sepia(1) hue-rotate(65deg) saturate(3.2)',
+    thermal: 'contrast(1.6) saturate(4) hue-rotate(190deg) brightness(1.05)',
+    comic: 'contrast(1.7) saturate(1.8) brightness(1.05)',
+    shell: 'saturate(1.35) contrast(1.1)'
+  };
+
+  function applyCamFilter(f) {
+    cam.filter = f;
+    dom.camStage.className = 'camstage' + (cam.live ? ' live' : '') + (cam.live && cam.facing === 'user' ? ' mirror' : '') + (f !== 'none' ? ' filter-' + f : '');
+    $$('#camFilters .chip').forEach(function (c) { c.classList.toggle('active', c.getAttribute('data-filter') === f); });
+  }
+
+  function linkCam(quiet) {
+    if (cam.live || cam.busy) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      dom.camNote.textContent = 'CAMERA NOT AVAILABLE HERE \u00B7 OPEN OVER HTTPS OR LOCALHOST';
+      dom.camStatus.textContent = 'no camera api';
+      if (!quiet) toast('Camera not available on this page');
+      return;
+    }
+    cam.busy = true;
+    dom.camStatus.textContent = 'linking...';
+    dom.camNote.textContent = 'REQUESTING CAMERA ACCESS...';
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: cam.facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }).then(function (stream) {
+      cam.busy = false;
+      if (currentView !== 'cam') { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      cam.stream = stream;
+      cam.live = true;
+      dom.camVideo.srcObject = stream;
+      dom.camVideo.play().catch(function () {});
+      dom.camStage.classList.add('live');
+      dom.camStage.classList.toggle('mirror', cam.facing === 'user');
+      dom.camStatus.textContent = 'LIVE \u00B7 ' + (cam.facing === 'user' ? 'FRONT' : 'REAR');
+      dom.camMode.textContent = 'LIVE \u00B7 ' + (cam.facing === 'user' ? 'FRONT CAM' : 'REAR CAM');
+      dom.camNote.textContent = 'LIVE VIDEO FEED ON \u00B7 TAP SHUTTER TO SAVE A SNAP';
+      // release the camera if the OS or another app ends the stream
+      stream.getVideoTracks().forEach(function (tr) {
+        tr.addEventListener('ended', function () { if (cam.stream === stream) { unlinkCam(); toast('Camera feed ended'); } });
+      });
+      if (!quiet) Audio.blip(1200, 0.05);
+    }).catch(function (err) {
+      cam.busy = false;
+      cam.live = false;
+      dom.camStatus.textContent = 'camera blocked';
+      var why = (err && err.name) ? err.name : 'Error';
+      dom.camNote.textContent = 'LIVE FEED OFF (' + why + ') \u00B7 TAP START LIVE CAMERA TO ALLOW ACCESS \u00B7 LAIR FEED AS BACKUP';
+      dom.camMode.textContent = 'T-CAM STANDBY';
+    });
+  }
+
+  function unlinkCam() {
+    if (cam.stream) { cam.stream.getTracks().forEach(function (t) { t.stop(); }); cam.stream = null; }
+    cam.live = false;
+    dom.camVideo.srcObject = null;
+    dom.camStage.classList.remove('live', 'mirror');
+    dom.camStatus.textContent = 'standby';
+    dom.camMode.textContent = 'T-CAM STANDBY';
+    dom.camNote.textContent = 'LIVE FEED OFF \u00B7 TAP START LIVE CAMERA';
+  }
+
+  function flipCam() {
+    cam.facing = cam.facing === 'user' ? 'environment' : 'user';
+    if (cam.live) { unlinkCam(); linkCam(true); }
+    else { linkCam(false); }
+    toast('Camera: ' + (cam.facing === 'user' ? 'front' : 'rear'));
+  }
+
+  function drawLairFeed(ts) {
+    var canvas = dom.camFallback, ctx = canvas.getContext('2d');
+    var W = canvas.width, H = canvas.height, t = ts || performance.now();
+    // wall
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#12251b'); g.addColorStop(1, '#07120c');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // bricks
+    ctx.strokeStyle = 'rgba(255,255,255,.045)'; ctx.lineWidth = 2;
+    for (var y = 0; y < H; y += 46) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      var off = (Math.floor(y / 46) % 2) * 60;
+      for (var x = off; x < W; x += 120) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 46); ctx.stroke(); }
+    }
+    // big pipe
+    ctx.fillStyle = '#26463a';
+    ctx.fillRect(0, 92, W, 44);
+    ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(0, 98, W, 8);
+    ctx.fillStyle = '#183329'; ctx.fillRect(120, 84, 22, 60); ctx.fillRect(440, 84, 22, 60);
+    // ooze barrel
+    ctx.fillStyle = '#2c3d33'; roundRect(ctx, 70, 330, 130, 170, 14); ctx.fill();
+    ctx.fillStyle = 'rgba(184,255,90,.85)'; ctx.fillRect(78, 372, 114, 16);
+    var glow = 0.55 + 0.35 * Math.sin(t / 420);
+    var og = ctx.createRadialGradient(135, 372, 4, 135, 372, 120);
+    og.addColorStop(0, 'rgba(184,255,90,' + (0.5 * glow) + ')'); og.addColorStop(1, 'rgba(184,255,90,0)');
+    ctx.fillStyle = og; ctx.fillRect(0, 250, 320, 250);
+    // ooze drip
+    var drip = ((t / 14) % 120);
+    ctx.fillStyle = 'rgba(184,255,90,.85)';
+    ellipse(ctx, 135, 342 + drip, 6, 9); ctx.fill();
+    // pizza box stack
+    ctx.fillStyle = '#c9a26b'; roundRect(ctx, 380, 420, 160, 22, 4); ctx.fill();
+    ctx.fillStyle = '#b98f57'; roundRect(ctx, 392, 396, 140, 22, 4); ctx.fill();
+    ctx.fillStyle = '#d9483b'; ctx.font = 'bold 16px monospace'; ctx.fillText('PIZZA', 430, 444);
+    // TV screen glow
+    ctx.fillStyle = '#0c1c14'; roundRect(ctx, 390, 150, 170, 110, 8); ctx.fill();
+    ctx.fillStyle = 'rgba(75,227,125,' + (0.15 + 0.1 * Math.sin(t / 180)) + ')'; roundRect(ctx, 398, 158, 154, 94, 5); ctx.fill();
+    ctx.fillStyle = 'rgba(184,255,90,.75)'; ctx.font = 'bold 13px monospace'; ctx.fillText('CH 6 NEWS', 432, 212);
+    // mouser silhouette
+    ctx.fillStyle = '#1a2620'; ellipse(ctx, 300, 520, 26, 18); ctx.fill();
+    ctx.fillStyle = '#ff5a5a'; ellipse(ctx, 292, 516, 3, 3); ctx.fill(); ellipse(ctx, 308, 516, 3, 3); ctx.fill();
+    // scanlines
+    ctx.fillStyle = 'rgba(0,0,0,.12)';
+    for (var sy = 0; sy < H; sy += 6) ctx.fillRect(0, sy, W, 2);
+  }
+
+  function startCamLoop() {
+    if (cam.running) return;
+    cam.running = true;
+    function frame(ts) {
+      if (!cam.running) return;
+      if (!cam.live) drawLairFeed(ts);
+      cam.raf = requestAnimationFrame(frame);
+    }
+    cam.raf = requestAnimationFrame(frame);
+  }
+  function stopCamLoop() {
+    cam.running = false;
+    cancelAnimationFrame(cam.raf);
+    unlinkCam();
+  }
+  VIEW_ENTER.cam = function () { applyCamFilter(cam.filter); dom.camMode.textContent = cam.live ? 'LIVE' : 'T-CAM STANDBY'; linkCam(true); };
+  VIEW_LEAVE.cam = function () { stopCamLoop(); };
+
+  function snapPhoto() {
+    var out = document.createElement('canvas');
+    out.width = 320; out.height = 400;
+    var c = out.getContext('2d');
+    var filterCss = CAM_FILTERS[cam.filter] || 'none';
+    if ('filter' in c) c.filter = filterCss;
+    try {
+      if (cam.live && dom.camVideo.readyState >= 2) {
+        var vw = dom.camVideo.videoWidth || 640, vh = dom.camVideo.videoHeight || 480;
+        var scale = Math.max(out.width / vw, out.height / vh);
+        var dw = vw * scale, dh = vh * scale;
+        c.save();
+        if (cam.facing === 'user') { c.translate(out.width, 0); c.scale(-1, 1); }
+        c.drawImage(dom.camVideo, (out.width - dw) / 2, (out.height - dh) / 2, dw, dh);
+        c.restore();
+      } else {
+        var src = dom.camFallback;
+        var s2 = Math.max(out.width / src.width, out.height / src.height);
+        var sw = src.width * s2, sh = src.height * s2;
+        c.drawImage(src, (out.width - sw) / 2, (out.height - sh) / 2, sw, sh);
+      }
+    } catch (e) {}
+    if ('filter' in c) c.filter = 'none';
+    if (cam.filter === 'shell') {
+      // turtle shell vignette + frame
+      var vg = c.createRadialGradient(160, 200, 90, 160, 200, 250);
+      vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(6,20,11,.85)');
+      c.fillStyle = vg; c.fillRect(0, 0, 320, 400);
+      c.strokeStyle = 'rgba(46,125,70,.95)'; c.lineWidth = 14; c.strokeRect(0, 0, 320, 400);
+      c.strokeStyle = 'rgba(184,255,90,.5)'; c.lineWidth = 2; c.strokeRect(12, 12, 296, 376);
+    }
+    // timestamp watermark
+    c.fillStyle = 'rgba(184,255,90,.85)'; c.font = 'bold 12px monospace';
+    c.fillText('T-CAM ' + stamp(), 12, 388);
+    var data = out.toDataURL('image/jpeg', 0.62);
+    state.snaps.unshift(data);
+    if (state.snaps.length > 8) state.snaps = state.snaps.slice(0, 8);
+    save();
+    dom.camFlash.classList.remove('go'); void dom.camFlash.offsetWidth; dom.camFlash.classList.add('go');
+    Audio.shutter(); haptic(18);
+    toast('Snap saved to Gallery');
+    completeMission('snap');
+    updateGalleryBadge();
+  }
+  function updateGalleryBadge() {
+    if (dom.galCount) dom.galCount.textContent = state.snaps.length + (state.snaps.length === 1 ? ' snap' : ' snaps');
+  }
+
+  /* ================= GALLERY ================= */
+  function renderGallery() {
+    if (!dom.galGrid) return;
+    dom.galGrid.innerHTML = '';
+    updateGalleryBadge();
+    dom.galEmpty.classList.toggle('hidden', state.snaps.length > 0);
+    state.snaps.forEach(function (src, idx) {
+      var b = el('button', 'galthumb');
+      b.type = 'button';
+      var img = document.createElement('img');
+      img.src = src; img.alt = 'T-Cam snap ' + (idx + 1);
+      b.appendChild(img);
+      b.addEventListener('click', function () { openGalView(idx); });
+      dom.galGrid.appendChild(b);
+    });
+  }
+
+  function openGalView(idx) {
+    var view = $('#view-gallery');
+    var old = view.querySelector('.galview'); if (old) old.remove();
+    if (state.snaps[idx] == null) return;
+    var v = el('div', 'galview');
+    var img = document.createElement('img');
+    img.src = state.snaps[idx];
+    v.appendChild(img);
+    var bar = el('div', 'galbar');
+    var del = el('button', 'btn sm ghost', 'Delete');
+    del.type = 'button';
+    del.addEventListener('click', function () {
+      state.snaps.splice(idx, 1); save(); v.remove(); renderGallery();
+      toast('Snap deleted');
+    });
+    var close = el('button', 'btn sm', 'Close');
+    close.type = 'button';
+    close.addEventListener('click', function () { v.remove(); });
+    bar.appendChild(del); bar.appendChild(close);
+    v.appendChild(bar);
+    view.appendChild(v);
+  }
+
+  /* ================= PIZZA ================= */
+  var pizzaTimer = null;
+  function cartTotal() {
+    var total = 0, count = 0;
+    MENU.forEach(function (m) { var q = state.cart[m.id] || 0; total += q * m.price; count += q; });
+    return { total: total, count: count };
+  }
+
+  function renderPizza() {
+    if (!dom.pizzaMenu) return;
+    dom.pizzaMenu.innerHTML = '';
+    MENU.forEach(function (m) {
+      var q = state.cart[m.id] || 0;
+      var row = el('div', 'pizzaitem');
+      row.appendChild(el('span', 'pizzaemoji', m.emoji));
+      var main = el('div', 'pizzamain');
+      main.appendChild(el('b', '', m.name));
+      main.appendChild(el('small', '', m.desc));
+      row.appendChild(main);
+      row.appendChild(el('span', 'pizzaprice', '$' + m.price.toFixed(2)));
+      var st = el('div', 'stepper');
+      var minus = el('button', '', '\u2212'); minus.type = 'button';
+      minus.addEventListener('click', function () {
+        var n = Math.max(0, (state.cart[m.id] || 0) - 1);
+        if (n) state.cart[m.id] = n; else delete state.cart[m.id];
+        Audio.blip(700, 0.04); renderPizza();
+      });
+      var num = el('b', '', String(q));
+      var plus = el('button', '', '+'); plus.type = 'button';
+      plus.addEventListener('click', function () {
+        state.cart[m.id] = (state.cart[m.id] || 0) + 1;
+        Audio.blip(1100, 0.04); renderPizza();
+      });
+      st.appendChild(minus); st.appendChild(num); st.appendChild(plus);
+      row.appendChild(st);
+      dom.pizzaMenu.appendChild(row);
+    });
+    var ct = cartTotal();
+    dom.cartTotal.textContent = '$' + ct.total.toFixed(2);
+    dom.cartCount.textContent = ct.count + (ct.count === 1 ? ' item' : ' items');
+    dom.btnOrder.disabled = ct.count === 0;
+    // order tracking view
+    if (state.lastOrder) {
+      dom.pizzaMenuWrap.classList.toggle('hidden', !!state.lastOrder.viewing);
+      dom.pizzaOrderWrap.classList.toggle('hidden', !state.lastOrder.viewing);
+      dom.cartBar.classList.toggle('hidden', !!state.lastOrder.viewing);
+      if (state.lastOrder.viewing) renderOrderTracking();
+    } else {
+      dom.pizzaMenuWrap.classList.remove('hidden');
+      dom.pizzaOrderWrap.classList.add('hidden');
+      dom.cartBar.classList.remove('hidden');
+    }
+  }
+
+  var ORDER_STEPS = [
+    { at: 0, label: 'Order received by Antonio' },
+    { at: 5, label: 'Pie in the brick oven' },
+    { at: 13, label: 'Out for delivery on the pizza scooter' },
+    { at: 23, label: 'At the manhole \u00B7 come get it!' }
+  ];
+
+  function renderOrderTracking() {
+    var o = state.lastOrder;
+    if (!o) return;
+    var elapsed = (Date.now() - o.placedAt) / 1000;
+    var stage = 0;
+    for (var i = 0; i < ORDER_STEPS.length; i++) if (elapsed >= ORDER_STEPS[i].at) stage = i;
+    var box = dom.pizzaOrderWrap;
+    box.innerHTML = '';
+    var card = el('div', 'orderbox');
+    card.appendChild(el('h3', '', 'Order #' + o.id + ' \u00B7 $' + o.total.toFixed(2)));
+    var items = el('p', '', o.items.map(function (it) { return it.qty + ' \u00D7 ' + it.name; }).join(' \u00B7 '));
+    card.appendChild(items);
+    card.appendChild(el('p', '', stage >= 3 ? 'Delivered to the manhole. Enjoy, dude!' : 'ETA ' + Math.max(1, Math.ceil(30 - elapsed / 60)) + ' min \u00B7 tracking live'));
+    var tr = el('div', 'otrack');
+    ORDER_STEPS.forEach(function (st, i) {
+      var cls = i < stage ? 'ostep done' : i === stage ? 'ostep now' : 'ostep';
+      var row = el('div', cls);
+      row.appendChild(el('i', '', i < stage ? '\u2713' : ''));
+      row.appendChild(el('span', '', st.label));
+      tr.appendChild(row);
+    });
+    card.appendChild(tr);
+    var btn = el('button', 'btn sm', 'Back to menu');
+    btn.type = 'button';
+    btn.style.marginTop = '10px';
+    btn.addEventListener('click', function () {
+      state.lastOrder.viewing = false; save(); renderPizza();
+    });
+    card.appendChild(btn);
+    box.appendChild(card);
+    // progress meter
+    var pct = Math.min(100, Math.round((elapsed / 30) * 100));
+    var meter = el('div', 'meter');
+    var fill = el('i'); fill.style.width = pct + '%';
+    meter.appendChild(fill); box.appendChild(meter);
+  }
+
+  function placeOrder() {
+    var ct = cartTotal();
+    if (!ct.count) return;
+    var items = [];
+    MENU.forEach(function (m) { var q = state.cart[m.id] || 0; if (q) items.push({ name: m.name, qty: q, price: m.price }); });
+    var id = 1042 + state.orders.length;
+    state.lastOrder = { id: id, items: items, total: ct.total, placedAt: Date.now(), viewing: true };
+    state.orders.unshift({ id: id, total: ct.total, ts: Date.now() });
+    state.orders = state.orders.slice(0, 20);
+    state.cart = {};
+    save();
+    Audio.chime();
+    toast('Order placed \u00B7 Antonio\'s is on it');
+    completeMission('pizza');
+    renderPizza();
+    var line = pick(['Pizza order locked in! Antonio is on the scooter, dude!', 'Order placed! I can practically smell the stuffed crust.', 'Pizza incoming! Best app on the T-Phone, no contest.']);
+    Audio.speak(line, 'mikey');
+    clearInterval(pizzaTimer);
+    pizzaTimer = setInterval(function () {
+      if (currentView !== 'pizza' || !state.lastOrder || !state.lastOrder.viewing) return;
+      renderOrderTracking();
+    }, 1000);
+  }
+
+  /* ================= SHELLRAISER ================= */
+  var sr = { engine: false, lights: false, doors: false, doorOpen: 0, turbo: 0, speed: 0, returning: false, raf: 0, running: false, retTimer: null };
+
+  function srReadout() {
+    if (!dom.srReadout) return;
+    if (sr.returning) { dom.srReadout.textContent = 'AUTOPILOT \u00B7 RETURNING TO LAIR GARAGE...'; return; }
+    if (!sr.engine) { dom.srReadout.textContent = 'ENGINE OFF \u00B7 PARKED IN LAIR GARAGE'; return; }
+    dom.srReadout.textContent = 'ENGINE ON \u00B7 SPEED ' + Math.round(sr.speed) + ' MPH' + (sr.lights ? ' \u00B7 LIGHTS ON' : '') + (sr.doors ? ' \u00B7 GULL DOORS OPEN' : '') + (sr.turbo > 0 ? ' \u00B7 TURBO!' : '');
+  }
+
+  function toggleIgnition() {
+    sr.engine = !sr.engine;
+    dom.srIgnition.classList.toggle('on', sr.engine);
+    if (sr.engine) {
+      Audio.startEngine();
+      Audio.blip(500, 0.08);
+      toast('Shellraiser engine started');
+    } else {
+      Audio.stopEngine();
+      sr.turbo = 0; sr.speed = 0; sr.lights = false; sr.doors = false; sr.returning = false;
+      dom.srLights.classList.remove('on'); dom.srDoors.classList.remove('on');
+      clearTimeout(sr.retTimer);
+    }
+    srReadout();
+  }
+
+  function drawVan(ts) {
+    if (!sr.running) return;
+    var canvas = dom.vanCanvas, ctx = canvas.getContext('2d');
+    var W = canvas.width, H = canvas.height, t = ts || performance.now();
+    // dt approx
+    var dt = Math.min(50, t - (sr.lastT || t)); sr.lastT = t;
+    if (sr.engine && sr.turbo > 0) { sr.speed = Math.min(88, sr.speed + dt * 0.25); sr.turbo -= dt * 0.00025; }
+    else if (sr.engine) { sr.speed += (0 - sr.speed) * Math.min(1, dt * 0.0015); }
+    else sr.speed = 0;
+    Audio.setEnginePitch(sr.speed);
+    var doorTarget = sr.doors ? 1 : 0;
+    sr.doorOpen += (doorTarget - sr.doorOpen) * Math.min(1, dt * 0.008);
+
+    // bg
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#0d1f16'); g.addColorStop(1, '#050d09');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // garage lines
+    ctx.strokeStyle = 'rgba(126,255,178,.07)'; ctx.lineWidth = 1;
+    for (var i = 0; i < W; i += 40) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke(); }
+    // floor
+    ctx.fillStyle = '#0b1711'; ctx.fillRect(0, 318, W, H - 318);
+    ctx.strokeStyle = 'rgba(184,255,90,.25)'; ctx.beginPath(); ctx.moveTo(0, 318); ctx.lineTo(W, 318); ctx.stroke();
+
+    // speed lines
+    if (sr.speed > 8) {
+      ctx.strokeStyle = 'rgba(184,255,90,' + Math.min(0.5, sr.speed / 160) + ')'; ctx.lineWidth = 2;
+      for (var k = 0; k < 8; k++) {
+        var yy = 120 + k * 26;
+        var xx = (W - ((t * (0.4 + sr.speed / 60) + k * 97) % (W + 120)));
+        ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx + 60 + sr.speed * 0.4, yy); ctx.stroke();
+      }
+    }
+
+    var bounce = sr.engine ? Math.sin(t / 55) * 1.4 : 0;
+    var cx = 320, cy = 208 + bounce;
+
+    // headlight beam
+    if (sr.lights) {
+      var lg = ctx.createLinearGradient(cx + 170, cy, cx + 330, cy + 40);
+      lg.addColorStop(0, 'rgba(255,230,140,.5)'); lg.addColorStop(1, 'rgba(255,230,140,0)');
+      ctx.fillStyle = lg;
+      ctx.beginPath(); ctx.moveTo(cx + 160, cy - 4); ctx.lineTo(cx + 330, cy - 44); ctx.lineTo(cx + 330, cy + 80); ctx.lineTo(cx + 160, cy + 24); ctx.closePath(); ctx.fill();
+    }
+
+    // shadow
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; ellipse(ctx, cx, cy + 122, 168, 14); ctx.fill();
+
+    // van body (side view)
+    ctx.save();
+    ctx.translate(cx, cy);
+    // rear bumper / body
+    var body = ctx.createLinearGradient(0, -110, 0, 110);
+    body.addColorStop(0, '#3f9e58'); body.addColorStop(0.55, '#2e7d46'); body.addColorStop(1, '#17402a');
+    ctx.fillStyle = body;
+    roundRect(ctx, -170, -86, 340, 164, 26); ctx.fill();
+    // shell scute roof
+    ctx.fillStyle = '#c9a227';
+    roundRect(ctx, -128, -104, 250, 28, 14); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.lineWidth = 2;
+    for (var sx = -110; sx < 110; sx += 44) { ctx.beginPath(); ctx.moveTo(sx, -104); ctx.lineTo(sx + 10, -76); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(-128, -90); ctx.lineTo(122, -90); ctx.stroke();
+    // orange racing stripe
+    ctx.fillStyle = '#ff8a3c';
+    ctx.fillRect(-170, 22, 340, 14);
+    ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(-170, 8, 340, 4);
+    // windows
+    ctx.fillStyle = '#0c1c16';
+    roundRect(ctx, 40, -66, 96, 54, 10); ctx.fill(); // front
+    roundRect(ctx, -84, -66, 100, 54, 10); ctx.fill(); // side
+    ctx.fillStyle = 'rgba(99,179,255,.18)';
+    roundRect(ctx, 46, -60, 84, 42, 7); ctx.fill();
+    roundRect(ctx, -78, -60, 88, 42, 7); ctx.fill();
+    // headlight
+    ctx.fillStyle = sr.lights ? '#fff3b0' : '#4a5a50';
+    roundRect(ctx, 158, -8, 14, 26, 5); ctx.fill();
+    // taillight
+    ctx.fillStyle = '#d63b3b'; roundRect(ctx, -172, -4, 8, 22, 3); ctx.fill();
+    // shell emblem
+    ctx.fillStyle = '#c9a227'; ellipse(ctx, -14, 56, 20, 14); ctx.fill();
+    ctx.strokeStyle = '#17402a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-14, 42); ctx.lineTo(-14, 70); ctx.moveTo(-34, 56); ctx.lineTo(6, 56); ctx.stroke();
+    // text
+    ctx.fillStyle = 'rgba(233,255,241,.75)'; ctx.font = 'bold 15px monospace';
+    ctx.fillText('SHELLRAISER', 58, 72);
+    // gull-wing door (hinged at roof, opens upward)
+    ctx.save();
+    ctx.translate(-84, -80);
+    ctx.rotate(-sr.doorOpen * 1.15);
+    ctx.fillStyle = '#2e7d46';
+    roundRect(ctx, 0, 0, 110, 70, 12); ctx.fill();
+    ctx.fillStyle = 'rgba(99,179,255,.2)'; roundRect(ctx, 8, 8, 94, 50, 8); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.restore();
+    // wheels
+    function wheel(wx) {
+      ctx.fillStyle = '#0a0f0c'; ellipse(ctx, wx, 78, 32, 32); ctx.fill();
+      ctx.fillStyle = '#1c2a22'; ellipse(ctx, wx, 78, 19, 19); ctx.fill();
+      ctx.fillStyle = '#c9a227'; ellipse(ctx, wx, 78, 7, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(233,255,241,.55)'; ctx.lineWidth = 3;
+      var ang = (t * 0.004) * (sr.speed + 6);
+      for (var s = 0; s < 5; s++) {
+        var a = ang + s * Math.PI * 2 / 5;
+        ctx.beginPath(); ctx.moveTo(wx + Math.cos(a) * 8, 78 + Math.sin(a) * 8); ctx.lineTo(wx + Math.cos(a) * 18, 78 + Math.sin(a) * 18); ctx.stroke();
+      }
+    }
+    wheel(-104); wheel(104);
+    ctx.restore();
+
+    // HUD
+    ctx.fillStyle = 'rgba(184,255,90,.85)'; ctx.font = 'bold 13px monospace';
+    ctx.fillText('REMOTE LINK \u00B7 ' + (sr.engine ? 'ONLINE' : 'STANDBY'), 18, 28);
+    ctx.fillStyle = 'rgba(233,255,241,.85)'; ctx.font = 'bold 26px monospace';
+    ctx.fillText(Math.round(sr.speed) + ' MPH', 18, 62);
+    ctx.fillStyle = 'rgba(200,255,220,.55)'; ctx.font = '11px monospace';
+    ctx.fillText('ARMOR 100% \u00B7 FUEL 76%', 18, 82);
+    if (sr.turbo > 0) { ctx.fillStyle = '#ffb648'; ctx.font = 'bold 14px monospace'; ctx.fillText('TURBO', W - 78, 30); }
+
+    sr.raf = requestAnimationFrame(drawVan);
+  }
+  function startVanLoop() {
+    if (sr.running) return;
+    sr.running = true; sr.lastT = 0;
+    sr.raf = requestAnimationFrame(drawVan);
+    srReadout();
+  }
+  function stopVanLoop() {
+    sr.running = false;
+    cancelAnimationFrame(sr.raf);
+    Audio.stopEngine();
+    sr.engine = false; sr.turbo = 0; sr.speed = 0; sr.lights = false; sr.doors = false; sr.returning = false;
+    clearTimeout(sr.retTimer);
+    if (dom.srIgnition) { dom.srIgnition.classList.remove('on'); dom.srLights.classList.remove('on'); dom.srDoors.classList.remove('on'); }
+  }
+
+  /* ================= MUTAGEN ================= */
+  var mut = { stream: null, live: false, running: false, raf: 0, scanning: false, busy: false };
+
+  function linkMutCam(quiet) {
+    if (mut.live || mut.busy) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { if (!quiet) toast('Camera not available'); return; }
+    mut.busy = true;
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function (stream) {
+      mut.busy = false;
+      if (currentView !== 'mutagen') { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      mut.stream = stream; mut.live = true;
+      dom.mutVideo.srcObject = stream;
+      dom.mutVideo.play().catch(function () {});
+      dom.mutVideo.parentNode.classList.add('live');
+      dom.mutStatus.textContent = 'camera linked';
+    }).catch(function () {
+      mut.busy = false;
+      if (!quiet) toast('Camera not linked \u00B7 using sensor sim');
+    });
+  }
+  function unlinkMutCam() {
+    if (mut.stream) { mut.stream.getTracks().forEach(function (t) { t.stop(); }); mut.stream = null; }
+    mut.live = false;
+    dom.mutVideo.srcObject = null;
+    dom.mutVideo.parentNode.classList.remove('live');
+  }
+  function drawMutFallback(ts) {
+    var canvas = dom.mutFallback, ctx = canvas.getContext('2d');
+    var W = canvas.width, H = canvas.height, t = ts || performance.now();
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#0a1b12'); g.addColorStop(1, '#04100a');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // ooze pool
+    var cx = W / 2 + Math.sin(t / 900) * 40, cy = H * 0.62;
+    var og = ctx.createRadialGradient(cx, cy, 10, cx, cy, 190);
+    og.addColorStop(0, 'rgba(184,255,90,.75)'); og.addColorStop(0.5, 'rgba(75,227,125,.28)'); og.addColorStop(1, 'rgba(75,227,125,0)');
+    ctx.fillStyle = og; ellipse(ctx, cx, cy, 200, 120); ctx.fill();
+    ctx.fillStyle = 'rgba(184,255,90,.85)';
+    for (var i = 0; i < 6; i++) {
+      var bx = cx + Math.sin(t / 500 + i * 1.3) * (40 + i * 18);
+      var by = cy - 30 + Math.cos(t / 380 + i) * 18;
+      var br = 6 + Math.sin(t / 260 + i) * 3;
+      ellipse(ctx, bx, by, br, br); ctx.fill();
+    }
+    // canister silhouette
+    ctx.fillStyle = '#16281f'; roundRect(ctx, 250, 150, 100, 160, 16); ctx.fill();
+    ctx.fillStyle = 'rgba(184,255,90,.35)'; roundRect(ctx, 262, 196, 76, 70, 8); ctx.fill();
+    ctx.fillStyle = 'rgba(200,255,220,.5)'; ctx.font = 'bold 12px monospace'; ctx.fillText('OOZE', 280, 238);
+  }
+  function startMutLoop() {
+    if (mut.running) return;
+    mut.running = true;
+    function frame(ts) {
+      if (!mut.running) return;
+      if (!mut.live) drawMutFallback(ts);
+      mut.raf = requestAnimationFrame(frame);
+    }
+    mut.raf = requestAnimationFrame(frame);
+  }
+  function stopMutLoop() {
+    mut.running = false;
+    cancelAnimationFrame(mut.raf);
+    unlinkMutCam();
+  }
+  VIEW_ENTER.mutagen = function () { linkMutCam(true); };
+  VIEW_LEAVE.mutagen = function () { stopMutLoop(); };
+
+  function renderMutHistory() {
+    if (!dom.mutHistory) return;
+    dom.mutHistory.innerHTML = '';
+    state.scans.slice(0, 5).forEach(function (s) {
+      var row = el('div', 'rowitem');
+      var av = el('div', 'avatar', s.level === 'danger' ? '!' : s.level === 'warn' ? '?' : '\u2713');
+      av.style.background = s.level === 'danger' ? 'linear-gradient(160deg,#ff6b6b,#7a1f1f)' : s.level === 'warn' ? 'linear-gradient(160deg,#ffb648,#7a5c1a)' : 'linear-gradient(160deg,#4be37d,#1f7a44)';
+      av.style.fontSize = '14px';
+      row.appendChild(av);
+      var main = el('div', 'rowmain');
+      main.appendChild(el('b', '', s.label));
+      main.appendChild(el('small', '', s.text));
+      row.appendChild(main);
+      row.appendChild(el('div', 'rowside', stamp(s.ts)));
+      dom.mutHistory.appendChild(row);
+    });
+  }
+
+  function runMutScan() {
+    if (mut.scanning) return;
+    mut.scanning = true;
+    dom.btnMutScan.disabled = true;
+    dom.mutStatus.textContent = 'scanning...';
+    dom.mutVideo.parentNode.classList.add('scanning');
+    dom.mutResult.className = 'mutresult';
+    dom.mutResult.textContent = 'Sweeping for mutagen signatures...';
+    var beep = setInterval(function () { Audio.blip(1200 + Math.random() * 400, 0.04); }, 260);
+    setTimeout(function () {
+      clearInterval(beep);
+      mut.scanning = false;
+      dom.btnMutScan.disabled = false;
+      dom.mutStatus.textContent = 'scan complete';
+      dom.mutVideo.parentNode.classList.remove('scanning');
+      var r = pick(MUTAGEN_RESULTS);
+      dom.mutResult.className = 'mutresult ' + r.level;
+      dom.mutResult.innerHTML = '';
+      dom.mutResult.appendChild(el('b', '', r.label + ' \u00B7 '));
+      dom.mutResult.appendChild(document.createTextNode(r.text));
+      state.scans.unshift({ label: r.label, text: r.text, level: r.level, ts: Date.now() });
+      state.scans = state.scans.slice(0, 10);
+      save();
+      renderMutHistory();
+      if (r.level === 'danger') Audio.error(); else Audio.chime();
+      haptic(16);
+    }, 1800);
+  }
+
+  /* ================= ARCADE (MOUSER MASH) ================= */
+  var arc = { running: false, score: 0, endAt: 0, holes: [], raf: 0, lastSpawn: 0, floats: [], hits: 0 };
+
+  function arcHoles() {
+    var arr = [];
+    for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) arr.push({ x: 110 + c * 190, y: 128 + r * 180, active: false, type: 'mouser', upAt: 0, dur: 0, scale: 0 });
+    return arr;
+  }
+
+  function drawMouser(ctx, x, y, s, t) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    // body
+    ctx.fillStyle = '#9aa7b0'; ellipse(ctx, 0, 6, 46, 34); ctx.fill();
+    ctx.fillStyle = '#7c8a94'; ellipse(ctx, 0, 18, 32, 18); ctx.fill();
+    // ears
+    ctx.fillStyle = '#9aa7b0'; ellipse(ctx, -30, -22, 18, 18); ctx.fill(); ellipse(ctx, 30, -22, 18, 18); ctx.fill();
+    ctx.fillStyle = '#ff5a5a'; ellipse(ctx, -30, -22, 9, 9); ctx.fill(); ellipse(ctx, 30, -22, 9, 9); ctx.fill();
+    // eyes
+    ctx.fillStyle = '#0a1410'; ellipse(ctx, -16, 0, 9, 9); ctx.fill(); ellipse(ctx, 16, 0, 9, 9); ctx.fill();
+    ctx.fillStyle = '#ff5a5a'; ellipse(ctx, -16, 0, 4, 4); ctx.fill(); ellipse(ctx, 16, 0, 4, 4); ctx.fill();
+    // teeth
+    ctx.fillStyle = '#f4fff8'; ctx.fillRect(-10, 20, 6, 8); ctx.fillRect(4, 20, 6, 8);
+    // antenna
+    ctx.strokeStyle = '#c9a227'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(0, -46); ctx.stroke();
+    ctx.fillStyle = '#ff5a5a'; ellipse(ctx, 0, -50, 6, 6); ctx.fill();
+    // tail
+    ctx.strokeStyle = '#7c8a94'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(42, 16); ctx.quadraticCurveTo(64, 10 + Math.sin(t / 120) * 8, 58, -10); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawArcade(ts) {
+    var canvas = dom.arcCanvas, ctx = canvas.getContext('2d');
+    var W = canvas.width, H = canvas.height, t = ts || performance.now();
+    // bg
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#102019'); g.addColorStop(1, '#050d09');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // brick pattern
+    ctx.strokeStyle = 'rgba(126,255,178,.05)'; ctx.lineWidth = 2;
+    for (var y = 0; y < H; y += 44) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    // pipe holes
+    arc.holes.forEach(function (h) {
+      ctx.fillStyle = '#04100a'; ellipse(ctx, h.x, h.y + 10, 78, 54); ctx.fill();
+      ctx.strokeStyle = '#2e7d46'; ctx.lineWidth = 12; ellipse(ctx, h.x, h.y + 10, 78, 54); ctx.stroke();
+      ctx.strokeStyle = '#c9a227'; ctx.lineWidth = 3; ellipse(ctx, h.x, h.y + 10, 84, 60); ctx.stroke();
+    });
+    // active targets
+    arc.holes.forEach(function (h) {
+      if (!h.active) return;
+      var age = t - h.upAt;
+      var p = Math.min(1, age / 130);
+      var remain = (h.upAt + h.dur) - t;
+      var s = (remain < 140 ? Math.max(0, remain / 140) : p);
+      if (h.type === 'pizza') {
+        ctx.save(); ctx.translate(h.x, h.y - 10); ctx.scale(s, s);
+        ctx.font = '84px serif'; ctx.textAlign = 'center'; ctx.fillText('\u{1F355}', 0, 30);
+        ctx.restore();
+      } else {
+        drawMouser(ctx, h.x, h.y - 6, s * 1.0, t);
+      }
+    });
+    // floating scores
+    arc.floats = arc.floats.filter(function (f) { return t - f.at < 650; });
+    arc.floats.forEach(function (f) {
+      var k = (t - f.at) / 650;
+      ctx.globalAlpha = 1 - k;
+      ctx.fillStyle = f.color || '#b8ff5a'; ctx.font = 'bold 30px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(f.text, f.x, f.y - k * 46);
+      ctx.globalAlpha = 1;
+    });
+    if (!arc.running) return;
+    var left = Math.max(0, (arc.endAt - t) / 1000);
+    if (left <= 0) { endArcade(); return; }
+    // spawn
+    if (t - arc.lastSpawn > 520) {
+      arc.lastSpawn = t;
+      var free = arc.holes.filter(function (h) { return !h.active; });
+      if (free.length) {
+        var h2 = pick(free);
+        h2.active = true; h2.type = Math.random() < 0.14 ? 'pizza' : 'mouser';
+        h2.upAt = t; h2.dur = h2.type === 'pizza' ? 900 : (900 + Math.random() * 350);
+      }
+    }
+    // expire
+    arc.holes.forEach(function (h) { if (h.active && t - h.upAt > h.dur) h.active = false; });
+    // HUD text on canvas
+    ctx.fillStyle = 'rgba(184,255,90,.9)'; ctx.font = 'bold 16px monospace'; ctx.textAlign = 'left';
+    ctx.fillText('SCORE ' + arc.score, 20, 28);
+    ctx.textAlign = 'right';
+    ctx.fillText(Math.ceil(left) + 's', W - 20, 28);
+    arc.raf = requestAnimationFrame(drawArcade);
+  }
+
+  function drawArcadeIdle() {
+    if (!arc.holes.length) arc.holes = arcHoles();
+    cancelAnimationFrame(arc.raf);
+    arc.raf = requestAnimationFrame(drawArcade);
+    dom.arcScore.textContent = String(arc.score || 0);
+    dom.arcTime.textContent = arc.running ? String(Math.ceil((arc.endAt - performance.now()) / 1000)) : '30';
+    dom.arcBest.textContent = 'Best ' + state.best;
+  }
+
+  function startArcade() {
+    arc.holes = arcHoles();
+    arc.score = 0; arc.hits = 0; arc.floats = [];
+    arc.running = true;
+    var now = performance.now();
+    arc.endAt = now + 30000;
+    arc.lastSpawn = now - 400;
+    dom.arcOver.classList.add('hidden');
+    dom.arcScore.textContent = '0';
+    dom.arcReadout.textContent = 'BONK THE MOUSERS! PIZZA = +25.';
+    cancelAnimationFrame(arc.raf);
+    arc.raf = requestAnimationFrame(drawArcade);
+    Audio.chime();
+    // update time display
+    clearInterval(arc.tick);
+    arc.tick = setInterval(function () {
+      if (!arc.running) { clearInterval(arc.tick); return; }
+      dom.arcTime.textContent = String(Math.max(0, Math.ceil((arc.endAt - performance.now()) / 1000)));
+    }, 200);
+  }
+
+  function endArcade() {
+    arc.running = false;
+    cancelAnimationFrame(arc.raf);
+    clearInterval(arc.tick);
+    arc.holes.forEach(function (h) { h.active = false; });
+    var newBest = false;
+    if (arc.score > state.best) { state.best = arc.score; newBest = true; save(); }
+    dom.arcBest.textContent = 'Best ' + state.best;
+    dom.arcTime.textContent = '0';
+    dom.arcOver.classList.remove('hidden');
+    dom.arcOver.innerHTML = '';
+    dom.arcOver.appendChild(el('b', '', newBest ? 'NEW HIGH SCORE!' : 'TIME!'));
+    dom.arcOver.appendChild(el('span', '', 'Score ' + arc.score + ' \u00B7 Best ' + state.best + ' \u00B7 Mousers bonked: ' + arc.hits));
+    var btn = el('button', 'btn', 'Play again');
+    btn.type = 'button';
+    btn.addEventListener('click', startArcade);
+    dom.arcOver.appendChild(btn);
+    dom.arcReadout.textContent = 'FINAL SCORE ' + arc.score + ' \u00B7 BEST ' + state.best;
+    if (arc.score >= 100) completeMission('mash');
+    Audio.chime();
+  }
+
+  function arcTap(ev) {
+    if (!arc.running) return;
+    var canvas = dom.arcCanvas;
+    var rect = canvas.getBoundingClientRect();
+    var x = ((ev.clientX - rect.left) / rect.width) * canvas.width;
+    var y = ((ev.clientY - rect.top) / rect.height) * canvas.height;
+    var hit = null;
+    arc.holes.forEach(function (h) {
+      if (!h.active) return;
+      var dx = x - h.x, dy = y - (h.y - 6);
+      if (dx * dx + dy * dy < 88 * 88) hit = h;
+    });
+    if (!hit) { Audio.blip(220, 0.04); return; }
+    var pts = hit.type === 'pizza' ? 25 : 10;
+    arc.score += pts;
+    arc.hits++;
+    hit.active = false;
+    arc.floats.push({ x: hit.x, y: hit.y - 30, text: '+' + pts, at: performance.now(), color: hit.type === 'pizza' ? '#ffb648' : '#b8ff5a' });
+    dom.arcScore.textContent = String(arc.score);
+    Audio.blip(hit.type === 'pizza' ? 1600 : 900, 0.06);
+    haptic(10);
+  }
+
+  /* ================= TERMINAL ================= */
+  var termHistory = [], termIdx = -1;
+
+  function termPrint(text, cls) {
+    if (!dom.termOut) return;
+    var line = el('div', cls || '', text);
+    dom.termOut.appendChild(line);
+    dom.termOut.scrollTop = dom.termOut.scrollHeight;
+  }
+
+  function termBoot() {
+    if (!dom.termOut) return;
+    dom.termOut.innerHTML = '';
+    termPrint('T-PHONE DEV TERMINAL \u00B7 TP-OS 2.6', 't-hi');
+    termPrint('Type HELP for commands.', 't-dim');
+  }
+
+  function findChar(word) {
+    if (!word) return null;
+    var w = word.toLowerCase();
+    if (CHARS[w]) return w;
+    for (var i = 0; i < ORDER.length; i++) {
+      var k = ORDER[i], c = CHARS[k];
+      if (c.short.toLowerCase() === w || c.name.toLowerCase().indexOf(w) === 0) return k;
+    }
+    if (w === 'master' || w === 'sensei' || w === 'rat') return 'splinter';
+    if (w === 'casey' || w === 'jones') return 'casey';
+    if (w === 'april' || w === 'oneil' || w === 'o\'neil') return 'april';
+    return null;
+  }
+
+  function voxRollCall() {
+    termPrint('VOX: eight-voice roll call...', 't-hi');
+    var i = 0;
+    function next() {
+      if (i >= ORDER.length) { termPrint('VOX complete.', 't-dim'); return; }
+      var k = ORDER[i++], c = CHARS[k];
+      termPrint(c.ext + ' \u00B7 ' + c.name + ': "' + c.vox + '"');
+      Audio.speak(c.vox, k, null, next);
+    }
+    Audio.stopSpeech();
+    next();
+  }
+
+  function runCommand(raw) {
+    var line = (raw || '').trim();
+    if (!line) return;
+    termHistory.push(line); termIdx = termHistory.length;
+    termPrint('> ' + line, 't-hi');
+    var parts = line.split(/\s+/);
+    var cmd = parts[0].toUpperCase();
+    var rest = line.slice(parts[0].length).trim();
+
+    if (cmd === 'HELP') {
+      termPrint('COMMANDS:');
+      termPrint('  HELP                  this list');
+      termPrint('  STATUS                T-Phone diagnostics');
+      termPrint('  WHO                   contacts + extensions');
+      termPrint('  CALL <name>           voice call (CALL leo video for video)');
+      termPrint('  MSG <name> <text>     send a text');
+      termPrint('  TRACE <name>          open tracker and lock a turtle');
+      termPrint('  RING [name]           simulate an incoming video call');
+      termPrint('  VOX                   eight-voice roll call');
+      termPrint('  PIZZA                 open Pizza-Rama');
+      termPrint('  SCAN                  open mutagen scanner');
+      termPrint('  SHELLRAISER           open van remote');
+      termPrint('  POINTS                shell points + rank');
+      termPrint('  TIME / CLEAR / REBOOT');
+    } else if (cmd === 'STATUS') {
+      termPrint('TP-OS 2.6 \u00B7 T-Phone TP-2026 \u00B7 unit DL-2026');
+      termPrint('T-Link: 4G relay OK \u00B7 battery 87% \u00B7 storage OK');
+      termPrint('Voice chat: INSTALLED \u00B7 Video chat: INSTALLED \u00B7 Mic + T-Cam ready');
+      termPrint('Unread: ' + totalUnread() + ' \u00B7 Missed: ' + state.recents.filter(function (r) { return r.dir === 'missed' && !r.seen; }).length + ' \u00B7 Points: ' + state.points);
+    } else if (cmd === 'WHO') {
+      ORDER.forEach(function (k) { var c = CHARS[k]; termPrint('  ' + c.ext + '  ' + c.name + ' \u2014 ' + c.role); });
+    } else if (cmd === 'CALL') {
+      var p2 = rest.split(/\s+/);
+      var key = findChar(p2[0]);
+      if (!key) { termPrint('Unknown contact. Try WHO.', 't-err'); return; }
+      var vid = /video|vid|face/i.test(rest);
+      termPrint('Dialing ' + CHARS[key].name + ' (' + (vid ? 'video' : 'voice') + ')...', 't-dim');
+      setView('home');
+      startCall(key, vid);
+    } else if (cmd === 'MSG') {
+      var m = rest.match(/^(\S+)\s+([\s\S]+)$/);
+      if (!m) { termPrint('Usage: MSG <name> <text>', 't-err'); return; }
+      var key2 = findChar(m[1]);
+      if (!key2) { termPrint('Unknown contact. Try WHO.', 't-err'); return; }
+      termPrint('Sent to ' + CHARS[key2].name + ': ' + m[2], 't-dim');
+      sendMessage(key2, m[2]);
+    } else if (cmd === 'TRACE') {
+      var key3 = findChar(rest) || tracker.target;
+      tracker.target = key3; tracker.traceResult = '';
+      setView('tracker');
+      renderChips();
+      termPrint('Tracker open \u00B7 locking ' + CHARS[key3].name + '...', 't-dim');
+      runTrace();
+    } else if (cmd === 'RING') {
+      var key4 = findChar(rest);
+      simulateIncoming(key4 || pick(ORDER), true);
+      termPrint('Incoming T-video call...', 't-dim');
+    } else if (cmd === 'VOX') {
+      voxRollCall();
+    } else if (cmd === 'PIZZA') {
+      setView('pizza');
+      termPrint('Pizza-Rama opened.', 't-dim');
+    } else if (cmd === 'SCAN') {
+      setView('mutagen');
+      setTimeout(function () { runMutScan(); }, 400);
+      termPrint('Mutagen scanner opened.', 't-dim');
+    } else if (cmd === 'SHELLRAISER') {
+      setView('shellraiser');
+      termPrint('Shellraiser remote opened.', 't-dim');
+    } else if (cmd === 'POINTS') {
+      var nx = nextRank(state.points);
+      termPrint('Shell points: ' + state.points + ' \u00B7 rank: ' + rankFor(state.points).name + (nx ? ' \u00B7 next: ' + nx.name + ' at ' + nx.at : ''));
+    } else if (cmd === 'TIME') {
+      termPrint(new Date().toString());
+    } else if (cmd === 'CLEAR') {
+      dom.termOut.innerHTML = '';
+    } else if (cmd === 'REBOOT') {
+      termPrint('Rebooting T-Phone...', 't-hi');
+      setTimeout(function () { location.reload(); }, 600);
+    } else if (cmd === 'HELLO' || cmd === 'HI') {
+      termPrint('Shello! T-Phone terminal at your service.');
+    } else {
+      termPrint('Unknown command: ' + cmd + '. Type HELP.', 't-err');
+    }
+  }
+
+  /* ================= SETTINGS ================= */
+  function syncSettings() {
+    dom.setSound.classList.toggle('on', state.settings.sound);
+    dom.setSound.setAttribute('aria-checked', state.settings.sound ? 'true' : 'false');
+    dom.setHaptic.classList.toggle('on', state.settings.haptics);
+    dom.setHaptic.setAttribute('aria-checked', state.settings.haptics ? 'true' : 'false');
+    dom.resetLabel.textContent = 'Reset T-Phone';
+  }
+
+  var resetArmed = false;
+  function resetPhone() {
+    if (!resetArmed) {
+      resetArmed = true;
+      dom.resetLabel.textContent = 'Tap again to erase everything';
+      Audio.blip(500, 0.08);
+      setTimeout(function () { resetArmed = false; if (dom.resetLabel) dom.resetLabel.textContent = 'Reset T-Phone'; }, 3200);
+      return;
+    }
+    resetArmed = false;
+    try { localStorage.removeItem(STORE); } catch (e) {}
+    Audio.stopSpeech();
+    toast('T-Phone reset \u00B7 rebooting');
+    setTimeout(function () { location.reload(); }, 700);
+  }
+
+  /* ================= BOOT ================= */
+  var bootTimer = null;
+  function hideBoot() {
+    clearTimeout(bootTimer);
+    dom.boot.classList.add('gone');
+    state.booted = true;
+    save();
+  }
+  function showBoot(skip) {
+    clearTimeout(bootTimer);
+    dom.boot.classList.remove('gone');
+    var bar = dom.bootBar, line = dom.bootLine;
+    var steps = [
+      ['waking shell relay...', 12],
+      ['mounting T-Cam...', 30],
+      ['linking T-Link 4G...', 48],
+      ['installing voice + video chat...', 68],
+      ['loading Donnie\'s apps...', 88],
+      ['ready. cowabunga.', 100]
+    ];
+    var i = 0;
+    bar.style.width = '0%';
+    function step() {
+      if (i >= steps.length) {
+        bootTimer = setTimeout(hideBoot, skip ? 80 : 260);
+        return;
+      }
+      line.textContent = steps[i][0];
+      bar.style.width = steps[i][1] + '%';
+      i++;
+      bootTimer = setTimeout(step, skip ? 40 : 260);
+    }
+    step();
+  }
+
+  /* ================= EVENTS ================= */
+  function bind() {
+    // unlock audio on first interaction
+    ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+      document.addEventListener(ev, function () { Audio.unlock(); }, { passive: true });
+    });
+
+    // nav / back / home
+    $$('[data-go]').forEach(function (b) {
+      b.addEventListener('click', function () { haptic(8); setView(b.getAttribute('data-go')); });
+    });
+    dom.btnHomeBar.addEventListener('click', function () { if (currentView !== 'home') setView('home'); });
+    dom.boot.addEventListener('click', function () { if (!dom.boot.classList.contains('gone')) hideBoot(); });
+
+    // phone
+    $$('#keypad .key').forEach(function (b) {
+      b.addEventListener('click', function () { dialKey(b.getAttribute('data-key')); });
+    });
+    dom.dialDel.addEventListener('click', dialBackspace);
+    $$('#phoneTabs .segbtn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var tab = b.getAttribute('data-ptab');
+        $$('#phoneTabs .segbtn').forEach(function (x) { x.classList.toggle('active', x === b); });
+        $$('.ptab').forEach(function (p) { p.classList.toggle('active', p.id === 'ptab-' + tab); });
+        if (tab === 'recents') renderRecents();
+        if (tab === 'contacts') renderContacts();
+      });
+    });
+    dom.btnDialVoice.addEventListener('click', function () {
+      var key = EXT[dialDigits];
+      if (!key) { Audio.error(); toast('Unknown extension. Try 0101 for Leo.'); return; }
+      startCall(key, false);
+    });
+    dom.btnDialVideo.addEventListener('click', function () {
+      var key = EXT[dialDigits];
+      if (!key) { Audio.error(); toast('Unknown extension. Try 0101 for Leo.'); return; }
+      startCall(key, true);
+    });
+
+    // messages
+    dom.msgBack.addEventListener('click', showThreads);
+    dom.msgSend.addEventListener('click', function () {
+      if (!chatKey) return;
+      var t = dom.msgInput.value;
+      if (!t.trim()) return;
+      dom.msgInput.value = '';
+      sendMessage(chatKey, t);
+    });
+    dom.msgInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') dom.msgSend.click(); });
+
+    // tracker
+    dom.btnTrace.addEventListener('click', runTrace);
+    dom.btnSweep.addEventListener('click', runSweep);
+
+    // T-Cam
+    dom.btnCamLink.addEventListener('click', function () { if (cam.live) { unlinkCam(); } else linkCam(false); });
+    dom.camStart.addEventListener('click', function () { Audio.unlock(); linkCam(false); });
+    dom.btnCamFlip.addEventListener('click', flipCam);
+    dom.btnShutter.addEventListener('click', snapPhoto);
+    $$('#camFilters .chip').forEach(function (c) {
+      c.addEventListener('click', function () { applyCamFilter(c.getAttribute('data-filter')); Audio.blip(1000, 0.04); });
+    });
+
+    // pizza
+    dom.btnOrder.addEventListener('click', placeOrder);
+
+    // shellraiser
+    dom.srIgnition.addEventListener('click', function () { haptic(12); toggleIgnition(); });
+    dom.srLights.addEventListener('click', function () {
+      if (!sr.engine) { toast('Start the engine first'); Audio.error(); return; }
+      sr.lights = !sr.lights; dom.srLights.classList.toggle('on', sr.lights); Audio.blip(900, 0.05); srReadout();
+    });
+    dom.srDoors.addEventListener('click', function () {
+      if (!sr.engine) { toast('Start the engine first'); Audio.error(); return; }
+      sr.doors = !sr.doors; dom.srDoors.classList.toggle('on', sr.doors); Audio.whoosh(); srReadout();
+    });
+    dom.srHorn.addEventListener('click', function () { Audio.horn(); haptic(20); });
+    dom.srTurbo.addEventListener('click', function () {
+      if (!sr.engine) { toast('Start the engine first'); Audio.error(); return; }
+      sr.turbo = 1; Audio.turbo(); haptic(20); toast('Turbo engaged!'); srReadout();
+    });
+    dom.srReturn.addEventListener('click', function () {
+      if (sr.returning) return;
+      if (!sr.engine) toggleIgnition();
+      sr.returning = true; sr.turbo = 0.6; sr.doors = false;
+      dom.srDoors.classList.remove('on');
+      srReadout();
+      Audio.turbo();
+      clearTimeout(sr.retTimer);
+      sr.retTimer = setTimeout(function () {
+        sr.returning = false; sr.turbo = 0; sr.speed = 0;
+        sr.lights = false; dom.srLights.classList.remove('on');
+        srReadout();
+        toast('Shellraiser docked in the lair garage');
+        Audio.chime();
+      }, 3000);
+    });
+
+    // mutagen
+    dom.btnMutScan.addEventListener('click', runMutScan);
+    dom.btnMutCam.addEventListener('click', function () { if (mut.live) { unlinkMutCam(); dom.mutStatus.textContent = 'idle'; } else linkMutCam(false); });
+
+    // arcade
+    dom.btnArcStart.addEventListener('click', startArcade);
+    dom.arcCanvas.addEventListener('pointerdown', arcTap);
+
+    // terminal
+    dom.termInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        var v = dom.termInput.value;
+        dom.termInput.value = '';
+        runCommand(v);
+      } else if (e.key === 'ArrowUp') {
+        if (termIdx > 0) { termIdx--; dom.termInput.value = termHistory[termIdx] || ''; }
+        e.preventDefault();
+      } else if (e.key === 'ArrowDown') {
+        if (termIdx < termHistory.length - 1) { termIdx++; dom.termInput.value = termHistory[termIdx] || ''; }
+        else { termIdx = termHistory.length; dom.termInput.value = ''; }
+        e.preventDefault();
+      }
+    });
+
+    // settings
+    dom.setSound.addEventListener('click', function () {
+      state.settings.sound = !state.settings.sound;
+      save(); syncSettings();
+      if (state.settings.sound) { Audio.unlock(); Audio.blip(1100, 0.06); }
+      else Audio.stopSpeech();
+    });
+    dom.setHaptic.addEventListener('click', function () {
+      state.settings.haptics = !state.settings.haptics;
+      save(); syncSettings(); haptic(15);
+    });
+    dom.btnTestRing.addEventListener('click', function () { Audio.unlock(); Audio.ringBurst(); if (navigator.vibrate && state.settings.haptics) { try { navigator.vibrate([200, 100, 200]); } catch (e) {} } });
+    dom.btnReplayBoot.addEventListener('click', function () { showBoot(); });
+    dom.btnReset.addEventListener('click', resetPhone);
+
+    // call controls
+    dom.btnMute.addEventListener('click', toggleMute);
+    dom.btnCam.addEventListener('click', toggleCam);
+    dom.btnSay.addEventListener('click', talk);
+    dom.btnEnd.addEventListener('click', function () { endCall(false); });
+    dom.btnAnswer.addEventListener('click', answerIncoming);
+    dom.btnDecline.addEventListener('click', declineIncoming);
+
+    // keyboard shortcuts
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        if (incoming.active) declineIncoming();
+        else if (call.active) endCall(false);
+      }
+    });
+  }
+
+  /* ================= INIT ================= */
+  function init() {
+    cacheDom();
+    load();
+    bind();
+    updateClock();
+    setInterval(updateClock, 1000);
+    renderDialHint();
+    updateBadges();
+    updateHome();
+    renderContacts();
+    renderRecents();
+    renderThreads();
+    renderChips();
+    renderPizza();
+    renderMutHistory();
+    renderMissions();
+    syncSettings();
+    termBoot();
+    drawArcadeIdle();
+    showBoot(!state.booted ? false : true);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+  /* ================= DEBUG API ================= */
+  window.TPhone = {
+    state: state,
+    CHARS: CHARS,
+    ORDER: ORDER,
+    Audio: Audio,
+    call: call,
+    cam: cam,
+    tracker: tracker,
+    get view() { return currentView; },
+    setView: setView,
+    startCall: startCall,
+    endCall: endCall,
+    simulateIncoming: simulateIncoming,
+    answerIncoming: answerIncoming,
+    declineIncoming: declineIncoming,
+    sendMessage: sendMessage,
+    openThread: openThread,
+    completeMission: completeMission,
+    runCommand: runCommand,
+    startArcade: startArcade,
+    arc: arc,
+    snapPhoto: snapPhoto,
+    placeOrder: placeOrder,
+    renderMissions: renderMissions,
+    hideBoot: hideBoot,
+    showBoot: showBoot
+  };
+})();
+
+</script>
+
+<script>
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
